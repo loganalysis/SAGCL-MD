@@ -53,6 +53,12 @@ Run a short training smoke test:
 uv run python train.py --real --smoke --xformer --proto-loss --conv-type sage --pool-type attention --activation elu --residual --dropout 0.0 --weight-decay 0.001 --time-budget 90 --seed 42
 ```
 
+Check that the released data and reference result files are internally consistent:
+
+```bash
+uv run python scripts/audit_release_numbers.py
+```
+
 Run the full model configuration:
 
 ```bash
@@ -68,6 +74,10 @@ uv run python scripts/prepare_real_data_graphs.py --seed 42
 ```
 
 This writes `graphs_real.jsonl`, `groups_real.csv`, and `splits_real.json` under `data/sagcl_real_pub/`.
+
+## Reference Results
+
+`experiments/sagcl_md/reference_results.json` contains the reference values used by the result tables. Multi-run neural entries are computed from `experiments/sagcl_md/results_real.tsv`; single-run industrial baselines and timing measurements are included as reference artifacts because they are hardware- and environment-dependent.
 
 ## Notes for GitHub Upload
 

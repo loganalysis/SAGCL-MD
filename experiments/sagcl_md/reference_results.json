@@ -1,0 +1,183 @@
+{
+  "dataset": {
+    "request_groups": 6746,
+    "executor_graphs": 20238,
+    "split": {
+      "train": 5396,
+      "val": 674,
+      "test": 676
+    },
+    "test_labels": {
+      "normal": 400,
+      "single_executor_compromised": 136,
+      "common_mode_escape": 140
+    },
+    "node_feature_dim": 4,
+    "max_graph_nodes": 64
+  },
+  "main_results": [
+    {
+      "model": "RuleVote",
+      "runs": "deterministic",
+      "group_f1": 0.5798,
+      "cmer": 1.0,
+      "normal_fpr": 1.0,
+      "localization_f1": 0.1222,
+      "source": "results_real.tsv"
+    },
+    {
+      "model": "BoW + linear",
+      "runs": 1,
+      "group_f1": 0.3173,
+      "cmer": 0.1786,
+      "normal_fpr": 0.0525,
+      "source": "results_real.tsv"
+    },
+    {
+      "model": "Isolation Forest",
+      "runs": 1,
+      "group_f1": 0.4449,
+      "cmer": 0.3071,
+      "normal_fpr": 0.1925,
+      "source": "industrial_baselines.py"
+    },
+    {
+      "model": "LOF",
+      "runs": 1,
+      "group_f1": 0.0142,
+      "cmer": 0.0071,
+      "normal_fpr": 0.0100,
+      "source": "industrial_baselines.py"
+    },
+    {
+      "model": "One-class SVM",
+      "runs": 1,
+      "group_f1": 0.0279,
+      "cmer": 0.0,
+      "normal_fpr": 0.0175,
+      "source": "industrial_baselines.py"
+    },
+    {
+      "model": "BiGRU sequence",
+      "runs": 5,
+      "group_f1": 0.8525,
+      "group_f1_std": 0.0002,
+      "cmer": 0.7571,
+      "cmer_std": 0.0,
+      "normal_fpr": 0.0005,
+      "normal_fpr_std": 0.0010,
+      "source": "results_real.tsv: Sequence_GRU_fulldata seeds 701-705"
+    },
+    {
+      "model": "Vanilla GCN",
+      "runs": 5,
+      "group_f1": 0.8541,
+      "group_f1_std": 0.0060,
+      "cmer": 0.7557,
+      "cmer_std": 0.0114,
+      "normal_fpr": 0.0015,
+      "normal_fpr_std": 0.0030,
+      "source": "results_real.tsv: Vanilla_GCN_fulldata seeds 42,801-804"
+    },
+    {
+      "model": "SAGCL-MD",
+      "runs": 6,
+      "group_f1": 0.9078,
+      "group_f1_std": 0.0357,
+      "cmer": 0.9036,
+      "cmer_std": 0.0824,
+      "normal_fpr": 0.0342,
+      "normal_fpr_std": 0.0436,
+      "localization_f1": 0.3260,
+      "localization_f1_std": 0.0251,
+      "source": "results_real.tsv: SAGCL_v3_both seeds 505,601-605"
+    }
+  ],
+  "statistical_tests": [
+    {
+      "comparison": "SAGCL-MD vs. BiGRU",
+      "delta_f1": 0.0553,
+      "p_value": 0.009,
+      "cohens_d": 1.90
+    },
+    {
+      "comparison": "SAGCL-MD vs. Vanilla GCN",
+      "delta_f1": 0.0537,
+      "p_value": 0.010,
+      "cohens_d": 1.82
+    },
+    {
+      "comparison": "SAGCL-MD vs. RuleVote",
+      "delta_f1": 0.3280,
+      "p_value": "<0.001",
+      "cohens_d": 8.40
+    }
+  ],
+  "ablation_results": [
+    {
+      "configuration": "Full SAGCL-MD",
+      "group_f1": 0.9078,
+      "cmer": 0.9036
+    },
+    {
+      "configuration": "Without Cross-Executor Transformer",
+      "group_f1": 0.8537,
+      "cmer": 0.7857
+    },
+    {
+      "configuration": "Without prototype loss",
+      "group_f1": 0.8885,
+      "cmer": 0.8500
+    },
+    {
+      "configuration": "Without residual connections",
+      "group_f1": 0.8922,
+      "cmer": 0.8643
+    },
+    {
+      "configuration": "ReLU instead of ELU",
+      "group_f1": 0.8140,
+      "cmer": 0.8357
+    },
+    {
+      "configuration": "Without contrastive loss",
+      "group_f1": 0.8577,
+      "cmer": 0.7571
+    },
+    {
+      "configuration": "SAGE replaced by GAT",
+      "group_f1": 0.8524,
+      "cmer": 0.7500
+    },
+    {
+      "configuration": "SAGE replaced by GCN",
+      "group_f1": 0.8524,
+      "cmer": 0.7571
+    },
+    {
+      "configuration": "SAGE replaced by GIN",
+      "group_f1": 0.7421,
+      "cmer": 0.6357
+    }
+  ],
+  "efficiency": {
+    "parameters": 72421,
+    "gpu_memory_mb": 15,
+    "single_graph_latency_ms": {
+      "gpu": 2.14,
+      "cpu": 1.02
+    },
+    "batch32_throughput_graphs_per_sec": {
+      "gpu": 14909,
+      "cpu": 11852
+    },
+    "three_executor_adjudication_ms": {
+      "gpu": 3.70,
+      "cpu": 1.86
+    },
+    "request_groups_per_second": {
+      "gpu": 270,
+      "cpu": 538
+    }
+  }
+}
