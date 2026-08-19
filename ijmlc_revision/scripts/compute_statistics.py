@@ -57,8 +57,11 @@ def bootstrap_rule(predictions, groups, seed=20260819, repeats=10000):
     labels = np.array([str(truth.loc[row["request_id"], "group_label"]) for row in predictions])
     rng = np.random.default_rng(seed)
     samples = defaultdict(list)
+    strata = {label: np.where(labels == label)[0] for label in sorted(set(labels))}
     for _ in range(repeats):
-        indices = rng.integers(0, len(predictions), len(predictions))
+        indices = np.concatenate(
+            [rng.choice(stratum_indices, size=len(stratum_indices), replace=True) for stratum_indices in strata.values()]
+        )
         metric = binary_metrics(y_true[indices], y_pred[indices])
         samples["group_f1"].append(metric["f1"])
         normal = np.char.startswith(labels[indices].astype(str), "normal_")
@@ -126,7 +129,23 @@ def main():
             mean, sd, low, high = mean_ci(method_rows[metric].astype(float).values)
             row.update({f"{metric}_mean": mean, f"{metric}_sd": sd, f"{metric}_ci_low": low, f"{metric}_ci_high": high})
         summary.append(row)
-    pd.DataFrame(summary).sort_values("group_f1_mean", ascending=False).to_csv(args.output_dir / "method_summary.csv", index=False)
+    summary_frame = pd.DataFrame(summary).sort_values("group_f1_mean", ascending=False)
+    summary_frame.to_csv(args.output_dir / "method_summary.csv", index=False)
+    interval_rows = []
+    for row in summary:
+        for metric in ("group_f1", "cmer", "normal_fpr", "localization_f1"):
+            interval_rows.append(
+                {
+                    "method": row["method"],
+                    "runs": row["runs"],
+                    "metric": metric,
+                    "mean": row[f"{metric}_mean"],
+                    "sample_sd": row[f"{metric}_sd"],
+                    "ci95_low": row[f"{metric}_ci_low"],
+                    "ci95_high": row[f"{metric}_ci_high"],
+                }
+            )
+    pd.DataFrame(interval_rows).to_csv(args.output_dir / "learned_method_intervals_long.csv", index=False)
 
     comparisons = []
     full = numeric[numeric["method"] == "cet_full"]["group_f1"].astype(float).values
@@ -142,20 +161,54 @@ def main():
     adjusted = holm_adjust(raw_p)
     for row, value in zip(comparisons, adjusted):
         row["p_holm"] = value
+    if len(comparisons) != 13:
+        raise RuntimeError(f"expected 13 prespecified comparisons, found {len(comparisons)}")
     pd.DataFrame(comparisons).sort_values("p_holm").to_csv(args.output_dir / "welch_holm.csv", index=False)
 
     first_confirmatory = sorted(args.results_root.glob("confirmatory_equalcap_seed*/all_results.json"))[0]
     rule_results = json.loads(first_confirmatory.read_text(encoding="utf-8"))
     rule_uncertainty = {}
+    rule_points = {}
     for result in rule_results:
         if result["seed"] == "deterministic":
             rule_uncertainty[result["method"]] = bootstrap_rule(result["predictions"], data["groups"])
+            rule_points[result["method"]] = result["test"]
     rule_uncertainty["semantic_tolerance_fpr5"] = bootstrap_rule(constrained_predictions, data["groups"])
+    rule_points["semantic_tolerance_fpr5"] = constrained
     (args.output_dir / "rule_bootstrap_ci.json").write_text(json.dumps(rule_uncertainty, indent=2), encoding="utf-8")
+    rule_interval_rows = []
+    for method, intervals in rule_uncertainty.items():
+        for metric in ("group_f1", "cmer", "normal_fpr"):
+            rule_interval_rows.append(
+                {
+                    "method": method,
+                    "metric": metric,
+                    "estimate": float(rule_points[method][metric]),
+                    "ci95_low": intervals[metric][0],
+                    "ci95_high": intervals[metric][1],
+                    "bootstrap_repeats": 10000,
+                    "bootstrap_seed": 20260819,
+                    "strata": "group_label",
+                    "resampling_unit": "request_id",
+                }
+            )
+    pd.DataFrame(rule_interval_rows).to_csv(args.output_dir / "deterministic_rule_intervals.csv", index=False)
+    (args.output_dir / "bootstrap_design.json").write_text(
+        json.dumps(
+            {
+                "repeats": 10000,
+                "seed": 20260819,
+                "resampling_unit": "request_id",
+                "strata": "group_label",
+                "interval": "percentile_2.5_97.5",
+            },
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
     print(pd.DataFrame(summary).sort_values("group_f1_mean", ascending=False).to_string(index=False))
     print(pd.DataFrame(comparisons).sort_values("p_holm").to_string(index=False))
 
 
 if __name__ == "__main__":
     main()
-
