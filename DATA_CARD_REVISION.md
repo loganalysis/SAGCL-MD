@@ -39,10 +39,21 @@ relative position. Graphs are capped at 64 nodes and 192 edges.
 
 ## Contrastive pairs
 
-The ledger contains 8,200 positive and 8,200 negative pairs. Positive pairs
+`pair_ledger.csv` (byte-identical to the loader-facing
+`contrastive_pairs.csv`) contains 8,200 positive and 8,200 negative pairs. Positive pairs
 share a source and label across executor views; negatives are different-source
 normal--anomalous pairs. Different benign requests are never treated as
 negatives, and the audit reports zero same-source negative pairs.
+
+## Matched distribution-shift evaluation
+
+The release includes all 13 leave-one-family/source-out folds, five seeds
+(41--45), and four heads per fold/seed: Full CET, CET without anomaly logits,
+equal-capacity mean-pooling MLP, and DeepSets. Within each fold/seed, the four
+heads share the same encoder and exact train/validation/test request hashes;
+each threshold is fixed independently on validation data. The fold manifest,
+per-cell JSON predictions, 260-row metric table, aggregation outputs, and
+matched-design audit are distributed with the artifact.
 
 ## Known limitations
 
@@ -51,4 +62,3 @@ they cannot reproduce real implementation, timing, parser, or platform
 differences. Single-compromise groups use deterministic within-dataset source
 pairing rather than native replay matching. Held-out family and source tests
 show weak transfer, so the benchmark does not establish deployment readiness.
-

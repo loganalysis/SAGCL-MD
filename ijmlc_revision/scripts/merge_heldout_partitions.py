@@ -115,6 +115,11 @@ def main() -> None:
         {
             "protocol": "reviewer3_matched_heldout_protocol_v2",
             "scheduling": "three disjoint fold partitions; no statistical or data change",
+            "code_provenance": {
+                "initial_completed_cells_commit": "43fbd65",
+                "partition_scheduler_commit": "233a69c",
+                "note": "The later commit adds only exact fold filtering/partition merge around the locked four-head computation.",
+            },
             "partition_configs": partition_configs,
             "merge_script_sha256": sha256(Path(__file__)),
             "rows": len(rows),
