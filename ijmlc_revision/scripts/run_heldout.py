@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 import sys
 import time
+from dataclasses import asdict
 from pathlib import Path
 
 import pandas as pd
@@ -27,6 +29,33 @@ from run_confirmatory import (  # noqa: E402
     train_encoder,
     train_head,
 )
+
+
+HEAD_MODES = ("cet_full", "cet_no_logits", "mean_pool", "deepsets")
+
+
+def digest_values(values) -> str:
+    payload = "\n".join(str(value) for value in values).encode("utf-8")
+    return hashlib.sha256(payload).hexdigest()
+
+
+def file_sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for block in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def write_json(path: Path, payload) -> None:
+    temporary = path.with_suffix(path.suffix + ".tmp")
+    with temporary.open("w", encoding="utf-8") as handle:
+        json.dump(payload, handle, indent=2)
+    temporary.replace(path)
+
+
+def safe_fold_name(fold_name: str) -> str:
+    return fold_name.replace(":", "_").replace("/", "_")
 
 
 def rebuild(data, train_ids, val_ids, test_ids):
@@ -77,9 +106,11 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--data-dir", type=Path, default=AUTORESEARCH / "data" / "sagcl_revision_v2")
     parser.add_argument("--output-dir", type=Path, default=WORKSPACE / "ijmlc_revision" / "results" / "heldout")
-    parser.add_argument("--seeds", type=int, nargs="+", default=[41, 42, 43])
+    parser.add_argument("--seeds", type=int, nargs="+", default=[41, 42, 43, 44, 45])
+    parser.add_argument("--methods", nargs="+", choices=list(HEAD_MODES), default=list(HEAD_MODES))
     parser.add_argument("--fold-kind", choices=["family", "source", "all"], default="all")
     parser.add_argument("--smoke", action="store_true")
+    parser.add_argument("--resume", action="store_true")
     args = parser.parse_args()
     args.output_dir.mkdir(parents=True, exist_ok=True)
     data = load_revision_data(args.data_dir)
@@ -96,36 +127,134 @@ def main():
         folds.extend(family_folds(data))
     if args.fold_kind in {"source", "all"}:
         folds.extend(source_folds(data))
+    run_config = {
+        "protocol": "reviewer3_matched_heldout_protocol_v2",
+        "config": asdict(config),
+        "seeds": args.seeds,
+        "methods": args.methods,
+        "fold_kind": args.fold_kind,
+        "device": str(device),
+        "data_dir": str(args.data_dir.resolve()),
+        "script_sha256": file_sha256(Path(__file__)),
+        "input_sha256": {
+            name: file_sha256(args.data_dir / name)
+            for name in (
+                "construction_ledger.json",
+                "contrastive_pairs.csv",
+                "graphs.jsonl",
+                "groups.csv",
+                "leakage_audit.json",
+                "sources.csv",
+                "splits.json",
+            )
+        },
+    }
+    write_json(args.output_dir / "run_config.json", run_config)
+    fold_manifest = []
+    for fold_name, train_ids, val_ids, test_ids in folds:
+        fold_manifest.append(
+            {
+                "fold": fold_name,
+                "n_train_groups": len(train_ids),
+                "n_val_groups": len(val_ids),
+                "n_test_groups": len(test_ids),
+                "train_request_sha256": digest_values(train_ids),
+                "val_request_sha256": digest_values(val_ids),
+                "test_request_sha256": digest_values(test_ids),
+                "train_request_ids": train_ids,
+                "val_request_ids": val_ids,
+                "test_request_ids": test_ids,
+            }
+        )
+    write_json(args.output_dir / "fold_manifest.json", fold_manifest)
+
     results = []
+    completed = set()
+    if args.resume:
+        for path in sorted(args.output_dir.glob("run_*_seed_*.json")):
+            payload = json.loads(path.read_text(encoding="utf-8"))
+            if {item["method"] for item in payload} == set(args.methods):
+                results.extend(payload)
+                completed.add((payload[0]["fold"], int(payload[0]["seed"])))
     for fold_name, train_ids, val_ids, test_ids in folds:
         for seed in args.seeds:
+            if (fold_name, seed) in completed:
+                print(f"resume skip fold={fold_name} seed={seed}", flush=True)
+                continue
             started = time.time()
             fold_data = rebuild(data, train_ids, val_ids, test_ids)
             encoder, encoder_info = train_encoder(fold_data, device, seed, config, True, True)
             train_rows = encode_group_dataset(encoder, fold_data["train_group_ds"], device)
             val_rows = encode_group_dataset(encoder, fold_data["val_group_ds"], device)
-            head, head_info = train_head("cet_full", train_rows, val_rows, device, seed, config)
             test_rows = encode_group_dataset(encoder, fold_data["test_group_ds"], device)
-            metrics, predictions = evaluate_head(head, test_rows, data["groups"], device, head_info["group_threshold"], head_info["executor_threshold"])
-            result = {
-                "fold": fold_name,
-                "seed": seed,
-                "n_train_groups": len(train_ids),
-                "n_val_groups": len(val_ids),
-                "n_test_groups": len(test_ids),
-                "encoder": encoder_info,
-                "head": head_info,
-                "test": metrics,
-                "predictions": predictions,
-                "elapsed_seconds": time.time() - started,
-            }
-            results.append(result)
-            print(fold_name, seed, len(test_ids), metrics["group_f1"], metrics["cmer"], metrics["normal_fpr"])
-            with (args.output_dir / "all_results.json").open("w", encoding="utf-8") as handle:
-                json.dump(results, handle, indent=2)
+            fold_results = []
+            expected_test_hash = digest_values(test_ids)
+            for mode in args.methods:
+                head, head_info = train_head(mode, train_rows, val_rows, device, seed, config)
+                metrics, predictions = evaluate_head(
+                    head,
+                    test_rows,
+                    data["groups"],
+                    device,
+                    head_info["group_threshold"],
+                    head_info["executor_threshold"],
+                )
+                prediction_hash = digest_values([item["request_id"] for item in predictions])
+                if prediction_hash != expected_test_hash:
+                    raise RuntimeError(f"test request mismatch for {fold_name} seed={seed} method={mode}")
+                result = {
+                    "fold": fold_name,
+                    "seed": seed,
+                    "method": mode,
+                    "n_train_groups": len(train_ids),
+                    "n_val_groups": len(val_ids),
+                    "n_test_groups": len(test_ids),
+                    "train_request_sha256": digest_values(train_ids),
+                    "val_request_sha256": digest_values(val_ids),
+                    "test_request_sha256": expected_test_hash,
+                    "encoder": encoder_info,
+                    "head": head_info,
+                    "test": metrics,
+                    "predictions": predictions,
+                }
+                fold_results.append(result)
+                print(
+                    fold_name,
+                    seed,
+                    mode,
+                    len(test_ids),
+                    metrics["group_f1"],
+                    metrics["cmer"],
+                    metrics["normal_fpr"],
+                    flush=True,
+                )
+            elapsed = time.time() - started
+            for result in fold_results:
+                result["elapsed_seconds_shared_fold_seed"] = elapsed
+            run_path = args.output_dir / f"run_{safe_fold_name(fold_name)}_seed_{seed}.json"
+            write_json(run_path, fold_results)
+            results.extend(fold_results)
+            write_json(args.output_dir / "all_results.json", results)
     rows = []
     for result in results:
-        rows.append({"fold": result["fold"], "seed": result["seed"], "n_train_groups": result["n_train_groups"], "n_val_groups": result["n_val_groups"], "n_test_groups": result["n_test_groups"], **result["test"]})
+        rows.append(
+            {
+                "fold": result["fold"],
+                "seed": result["seed"],
+                "method": result["method"],
+                "n_train_groups": result["n_train_groups"],
+                "n_val_groups": result["n_val_groups"],
+                "n_test_groups": result["n_test_groups"],
+                "train_request_sha256": result["train_request_sha256"],
+                "val_request_sha256": result["val_request_sha256"],
+                "test_request_sha256": result["test_request_sha256"],
+                "group_threshold": result["head"]["group_threshold"],
+                "executor_threshold": result["head"]["executor_threshold"],
+                "val_group_f1": result["head"]["val_group_f1"],
+                "val_localization_f1": result["head"]["val_localization_f1"],
+                **result["test"],
+            }
+        )
     fields = sorted({key for row in rows for key in row})
     with (args.output_dir / "metrics.csv").open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=fields)
@@ -135,4 +264,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
