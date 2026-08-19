@@ -52,7 +52,7 @@ def main() -> None:
     parser.add_argument(
         "--input",
         type=Path,
-        default=workspace / "ijmlc_revision" / "results" / "heldout_matched_v2" / "metrics.csv",
+        default=workspace / "ijmlc_revision" / "results" / "heldout_matched_v2_merged" / "metrics.csv",
     )
     parser.add_argument(
         "--output-dir",

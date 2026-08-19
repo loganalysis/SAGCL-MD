@@ -109,6 +109,11 @@ def main():
     parser.add_argument("--seeds", type=int, nargs="+", default=[41, 42, 43, 44, 45])
     parser.add_argument("--methods", nargs="+", choices=list(HEAD_MODES), default=list(HEAD_MODES))
     parser.add_argument("--fold-kind", choices=["family", "source", "all"], default="all")
+    parser.add_argument(
+        "--include-folds",
+        nargs="+",
+        help="Optional exact fold names (for example family:adduser source:adfa) used to partition a locked run.",
+    )
     parser.add_argument("--smoke", action="store_true")
     parser.add_argument("--resume", action="store_true")
     args = parser.parse_args()
@@ -127,12 +132,20 @@ def main():
         folds.extend(family_folds(data))
     if args.fold_kind in {"source", "all"}:
         folds.extend(source_folds(data))
+    if args.include_folds:
+        requested = set(args.include_folds)
+        available = {fold[0] for fold in folds}
+        missing = requested - available
+        if missing:
+            raise ValueError(f"unknown folds: {sorted(missing)}")
+        folds = [fold for fold in folds if fold[0] in requested]
     run_config = {
         "protocol": "reviewer3_matched_heldout_protocol_v2",
         "config": asdict(config),
         "seeds": args.seeds,
         "methods": args.methods,
         "fold_kind": args.fold_kind,
+        "include_folds": args.include_folds,
         "device": str(device),
         "data_dir": str(args.data_dir.resolve()),
         "script_sha256": file_sha256(Path(__file__)),

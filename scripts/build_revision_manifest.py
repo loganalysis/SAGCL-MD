@@ -12,6 +12,11 @@ ROOT = Path(__file__).resolve().parents[1]
 TARGETS = [
     ROOT / "README_REVISION.md",
     ROOT / "DATA_CARD_REVISION.md",
+    ROOT / "pyproject.toml",
+    ROOT / "uv.lock",
+    ROOT / "prepare.py",
+    ROOT / "train.py",
+    ROOT / "scripts",
     ROOT / "autoresearch" / "data" / "sagcl_revision_v2",
     ROOT / "autoresearch" / "data" / "streamspot_revision",
     ROOT / "ijmlc_revision",
@@ -45,9 +50,9 @@ def main() -> None:
             }
         )
     payload = {
-        "artifact": "ijmlc-major-revision-v2",
-        "release_tag": "ijmlc-revision-v2",
-        "parent_revision": "1d36338475ca35121a9d2d3c0fe0d04971293d8c",
+        "artifact": "ijmlc-reviewer3-closure-v3",
+        "release_tag": "ijmlc-revision-v3-reviewer3-closure",
+        "protocol_commit": "a423120",
         "generated_utc": datetime.now(timezone.utc).isoformat(),
         "file_count": len(files),
         "total_bytes": sum(item["bytes"] for item in files),
@@ -55,7 +60,15 @@ def main() -> None:
     }
     output = ROOT / "REVISION_ARTIFACT_MANIFEST.json"
     output.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
-    print(f"Wrote {output.name}: {payload['file_count']} files, {payload['total_bytes']} bytes")
+    checksum_output = ROOT / "MANIFEST.sha256"
+    checksum_output.write_text(
+        "".join(f"{item['sha256']}  {item['path']}\n" for item in files),
+        encoding="utf-8",
+    )
+    print(
+        f"Wrote {output.name} and {checksum_output.name}: "
+        f"{payload['file_count']} files, {payload['total_bytes']} bytes"
+    )
 
 
 if __name__ == "__main__":

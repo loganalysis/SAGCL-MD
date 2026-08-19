@@ -47,13 +47,19 @@ python ijmlc_revision/scripts/compute_statistics.py --results-root ijmlc_revisio
 ## Reviewer 3 matched held-out comparison
 
 ```text
-python ijmlc_revision/scripts/run_heldout.py --fold-kind all --methods cet_full cet_no_logits mean_pool deepsets --seeds 41 42 43 44 45 --output-dir ijmlc_revision/results/heldout_matched_v2
-python ijmlc_revision/scripts/aggregate_reviewer3_closure.py --input ijmlc_revision/results/heldout_matched_v2/metrics.csv --output-dir ijmlc_revision/results/reviewer3_closure
+python ijmlc_revision/scripts/run_heldout.py --fold-kind all --include-folds family:adduser family:command_injection family:exfiltration family:hydra_ftp family:hydra_ssh --methods cet_full cet_no_logits mean_pool deepsets --seeds 41 42 43 44 45 --resume --output-dir ijmlc_revision/results/heldout_matched_v2
+python ijmlc_revision/scripts/run_heldout.py --fold-kind all --include-folds family:java_meterpreter family:meterpreter family:other_anomaly family:sql_injection --methods cet_full cet_no_logits mean_pool deepsets --seeds 41 42 43 44 45 --output-dir ijmlc_revision/results/heldout_matched_v2_part_b
+python ijmlc_revision/scripts/run_heldout.py --fold-kind all --include-folds family:web_shell family:xss source:adfa source:csic --methods cet_full cet_no_logits mean_pool deepsets --seeds 41 42 43 44 45 --output-dir ijmlc_revision/results/heldout_matched_v2_part_c
+python ijmlc_revision/scripts/merge_heldout_partitions.py --inputs ijmlc_revision/results/heldout_matched_v2 ijmlc_revision/results/heldout_matched_v2_part_b ijmlc_revision/results/heldout_matched_v2_part_c --output-dir ijmlc_revision/results/heldout_matched_v2_merged
+python ijmlc_revision/scripts/aggregate_reviewer3_closure.py --input ijmlc_revision/results/heldout_matched_v2_merged/metrics.csv --output-dir ijmlc_revision/results/reviewer3_closure
 ```
 
-The first command writes the exact request IDs and SHA-256 hashes for every
-fold. Use `--resume` after interruption; completed fold/seed cells are loaded
-only when all four methods are present.
+The three runner commands are disjoint scheduling partitions of the single
+locked protocol; they do not change folds, data, seeds, hyperparameters, or
+analysis. Each writes exact request IDs and SHA-256 hashes. The merger rejects
+missing, duplicated-but-conflicting, or non-matched cells and requires exactly
+13 folds x 5 seeds x 4 methods. Use `--resume` after interruption; a cell is
+reused only when all four methods are present.
 
 ## Sensitivity, external graph transfer, and latency
 
@@ -75,6 +81,7 @@ released.
 python ijmlc_revision/scripts/aggregate_revision_results.py
 python ijmlc_revision/scripts/generate_reviewer3_tables.py
 python ijmlc_revision/scripts/generate_revision_figures.py
+python ijmlc_revision/scripts/plot_reviewer3_matched.py
 python ijmlc_revision/scripts/verify_revision_artifact.py
 ```
 

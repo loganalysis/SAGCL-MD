@@ -45,6 +45,10 @@ def write_rows(path: Path, rows: list[str]) -> None:
     path.write_text("\n".join(rows) + "\n", encoding="utf-8")
 
 
+def write_block(path: Path, lines: list[str]) -> None:
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
 def main() -> None:
     workspace = Path(__file__).resolve().parents[2]
     parser = argparse.ArgumentParser()
@@ -133,6 +137,40 @@ def main() -> None:
             source_rows.append(" & ".join(cells) + r" \\")
     write_rows(args.output_dir / "heldout_source_rows.tex", source_rows)
 
+    write_block(
+        args.output_dir / "heldout_results_tables.tex",
+        [
+            r"\begin{table}[t]",
+            r"\centering",
+            r"\caption{Matched leave-one-attack-family-out macro results over seeds 41--45. Cells are the mean and two-sided 95\% $t$ interval across per-seed macro averages over the eleven held-out families.}",
+            r"\label{tab:heldout-family-macro}",
+            r"\small",
+            r"\begin{tabularx}{\linewidth}{Xccc}",
+            r"\toprule",
+            r"\textbf{Head} & \textbf{Group F1} & \textbf{CMER} & \textbf{Normal FPR} \\",
+            r"\midrule",
+            *family_rows,
+            r"\bottomrule",
+            r"\end{tabularx}",
+            r"\end{table}",
+            "",
+            r"\begin{table}[t]",
+            r"\centering",
+            r"\caption{Matched source-out results over seeds 41--45. Each head uses the same training source, held-out test requests, encoder, and request hashes within a fold/seed; its threshold is selected only on the training-source validation split.}",
+            r"\label{tab:heldout-source}",
+            r"\scriptsize",
+            r"\setlength{\tabcolsep}{3pt}",
+            r"\begin{tabularx}{\linewidth}{p{1.5cm}Xccc}",
+            r"\toprule",
+            r"\textbf{Held-out source} & \textbf{Head} & \textbf{Group F1} & \textbf{CMER} & \textbf{Normal FPR} \\",
+            r"\midrule",
+            *source_rows,
+            r"\bottomrule",
+            r"\end{tabularx}",
+            r"\end{table}",
+        ],
+    )
+
     fold_summary = pd.read_csv(closure / "heldout_matched_fold_summary.csv")
     family_full_rows = []
     for fold in sorted(value for value in fold_summary["fold"].unique() if value.startswith("family:")):
@@ -144,6 +182,28 @@ def main() -> None:
                 cells.append(interval(row[f"{metric}_mean"], row[f"{metric}_ci95_low"], row[f"{metric}_ci95_high"]))
             family_full_rows.append(" & ".join(cells) + r" \\")
     write_rows(args.output_dir / "heldout_family_full_rows.tex", family_full_rows)
+    write_block(
+        args.output_dir / "heldout_family_appendix_table.tex",
+        [
+            r"\begingroup",
+            r"\scriptsize",
+            r"\setlength{\tabcolsep}{2pt}",
+            r"\begin{longtable}{p{2.2cm}p{2.8cm}p{2.1cm}p{2.1cm}p{2.1cm}}",
+            r"\caption{Complete matched leave-one-attack-family-out results over seeds 41--45. Cells are mean and two-sided 95\% $t$ interval.}\label{tab:family-out-full}\\",
+            r"\toprule",
+            r"\textbf{Held-out family} & \textbf{Head} & \textbf{Group F1} & \textbf{CMER} & \textbf{Normal FPR} \\",
+            r"\midrule",
+            r"\endfirsthead",
+            r"\toprule",
+            r"\textbf{Held-out family} & \textbf{Head} & \textbf{Group F1} & \textbf{CMER} & \textbf{Normal FPR} \\",
+            r"\midrule",
+            r"\endhead",
+            *family_full_rows,
+            r"\bottomrule",
+            r"\end{longtable}",
+            r"\endgroup",
+        ],
+    )
     print(f"Wrote generated LaTeX rows to {args.output_dir}")
 
 

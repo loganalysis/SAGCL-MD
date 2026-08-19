@@ -592,10 +592,13 @@ def generate_pairs(graphs: list[dict], split_ids: dict[str, list[str]], output_d
         )
     rows = positives + negatives
     rng.shuffle(rows)
-    with (output_dir / "contrastive_pairs.csv").open("w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=list(rows[0].keys()))
-        writer.writeheader()
-        writer.writerows(rows)
+    # Keep the historical loader name and an explicit reviewer-facing ledger
+    # name byte-for-byte equivalent.
+    for filename in ("contrastive_pairs.csv", "pair_ledger.csv"):
+        with (output_dir / filename).open("w", newline="", encoding="utf-8") as handle:
+            writer = csv.DictWriter(handle, fieldnames=list(rows[0].keys()))
+            writer.writeheader()
+            writer.writerows(rows)
     return {
         "total": len(rows),
         "positive": len(positives),
