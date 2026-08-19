@@ -1,0 +1,10 @@
+{
+  "platform": "Windows-11-10.0.22631-SP0",
+  "python": "3.12.4",
+  "torch": "2.5.1+cu124",
+  "cuda": "12.4",
+  "gpu": "NVIDIA GeForce RTX 4090 D",
+  "repeats": 500,
+  "warmup": 50,
+  "note": "Computational scaling only; executor views above N=3 are repeated inputs and do not constitute an accuracy validation."
+}

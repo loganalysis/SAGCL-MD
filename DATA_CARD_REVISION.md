@@ -1,0 +1,54 @@
+# Data card: `sagcl_revision_v2`
+
+## Scope
+
+The benchmark is a deterministic, controlled projection from ADFA-LD system
+call traces and CSIC 2010 HTTP records. It is designed to test group-level
+adjudication logic under three constructed executor views. It is not a record
+of synchronized requests executed by real IIS, Nginx, and Apache services.
+
+## Units and splits
+
+- Atomic source unit: one canonical ADFA-LD trace or CSIC 2010 HTTP record.
+- Group unit: one request represented by three executor graphs.
+- Size: 4,742 groups and 14,226 graphs.
+- Split: 3,316 train, 703 validation, and 723 test groups.
+- Source, request, and projected graph-content overlap across every split pair:
+  zero, as recorded in `leakage_audit.json`.
+
+Exact raw duplicates and projected-view collision components are assigned as
+indivisible blocks before views are written. All threshold selection and early
+stopping use validation data only.
+
+## Group conditions
+
+- `normal_consistent`: benign views with equal deterministic outputs (1,127).
+- `normal_benign_divergent`: benign views with unequal surface outputs but a
+  common semantic value (1,125).
+- `single_executor_compromised`: one malicious and two agreeing benign views
+  (1,254).
+- `common_mode_escape`: three malicious views sharing one output (1,236).
+
+## Graph schema
+
+Node types include executor, request, method, path, query, payload, cookie,
+and syscall. Directed edge types include next, attribute, dispatch, and
+contains. Every node has four features: normalized type code, deterministic
+semantic-token hash, normalized local magnitude/recurrence, and normalized
+relative position. Graphs are capped at 64 nodes and 192 edges.
+
+## Contrastive pairs
+
+The ledger contains 8,200 positive and 8,200 negative pairs. Positive pairs
+share a source and label across executor views; negatives are different-source
+normal--anomalous pairs. Different benign requests are never treated as
+negatives, and the audit reports zero same-source negative pairs.
+
+## Known limitations
+
+The executor transformations are deterministic and label-independent, but
+they cannot reproduce real implementation, timing, parser, or platform
+differences. Single-compromise groups use deterministic within-dataset source
+pairing rather than native replay matching. Held-out family and source tests
+show weak transfer, so the benchmark does not establish deployment readiness.
+

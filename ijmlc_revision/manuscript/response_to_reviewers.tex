@@ -1,0 +1,210 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{caption}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\emergencystretch=3em
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.6em}
+\definecolor{responseblue}{RGB}{0,72,130}
+\newcommand{\response}{\textbf{Response.}\ }
+\newcommand{\location}{\textcolor{responseblue}{\textbf{Location in revised manuscript:}}\ }
+\newenvironment{reviewcomment}{\begin{quote}\itshape}{\end{quote}}
+
+\begin{document}
+
+\begin{center}
+ {\Large\bfseries Response to the Editor and Reviewers}\par\vspace{0.8em}
+\textbf{Manuscript:} Semantic-Aware Graph Contrastive Learning for Cross-Executor Anomaly Adjudication in Heterogeneous Security Services\\
+\textbf{Submission ID:} 819e1607-f932-4835-aa9d-8e6910836553\\
+\textbf{Journal:} International Journal of Machine Learning and Cybernetics
+\end{center}
+
+Dear Editor and Reviewers,
+
+Thank you for the detailed and constructive assessment. We have performed a substantive revision rather than a textual patch. Most importantly, the requested construction audit identified weaknesses in the earlier experimental artifact: the former output-hash simulation did not implement a meaningful voter, and exact projected graph contents were not fully isolated across splits. We therefore designate the former numerical results as exploratory, rebuilt the benchmark from source records, and reran every reported method. None of the former headline numbers is retained.
+
+The revised evidence is intentionally more conservative. The leakage-controlled benchmark has 4,742 request groups and 14,226 executor graphs. Across five validation-locked seeds, full SAGCL-MD obtains Group F1 $0.8460\pm0.0056$, CMER $0.6526\pm0.0250$, Normal FPR $0.1290\pm0.0280$, and localization F1 $0.7076\pm0.0117$. CET significantly exceeds equal-capacity mean pooling and DeepSets, but contrastive and prototype-loss ablations are not statistically different from the full model. Leave-one-family and source-out results reveal weak distribution transfer. We now state these limitations throughout the abstract, results, discussion, and conclusion.
+
+\begin{table}[h]
+\centering
+\caption*{Major changes at a glance}
+\begin{tabular}{p{0.29\linewidth}p{0.64\linewidth}}
+\toprule
+Construction & Source-first split; raw and projected duplicate collision blocks; complete projection algorithm and ledger; zero cross-split source/request/content overlap.\\
+Baselines & Functional exact-disagreement and semantic-tolerance voters at validation-F1 and FPR-constrained operating points.\\
+Shortcut controls & CET without anomaly logits; logit-only head; equal-capacity mean pooling and DeepSets; held-out families and sources.\\
+Statistics & Five fixed seeds for all learned main methods and ablations; validation-fixed thresholds; sample SD and 95\% intervals; two-sided Welch tests with Holm correction.\\
+External/scaling & Benign-only StreamSpot encoder evaluation; $N=3,5,7,9$ CET latency with explicit accuracy caveat above $N=3$.\\
+Claims & Controlled-projection scope, group/localization distinction, negative generalization results, and no deployment-readiness claim.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section*{Response to the Editor}
+
+\begin{reviewcomment}
+Three reviewers raise many major concerns. Please address them in detail.
+\end{reviewcomment}
+
+\response We agree. We rebuilt the data and evaluation pipeline, added the requested controls and external test, rewrote the manuscript, and prepared this point-by-point response. The central empirical claim is now narrower: relational group modeling improves validation-calibrated Group F1 in a controlled, leakage-audited projection. We no longer claim production readiness or that every named component independently improves performance.
+
+\section*{Reviewer 1}
+
+\subsection*{Comment 1: executor-view construction and leakage}
+\begin{reviewcomment}
+The construction of the three executor views from ADFA-LD and CSIC 2010 is described too briefly. The authors should explain more clearly how executor-specific variations, benign heterogeneity, and common-mode anomalies are generated, and how data leakage between training and test sets is avoided.
+\end{reviewcomment}
+
+\response We replaced the construction pipeline. Raw records are canonicalized and exactly deduplicated; every candidate is then projected through all executor rules only to compute collision signatures. Any records sharing even one identical executor-specific graph view are unioned into an indivisible component. These components are stratified 70/15/15 by dataset, label, and attack family before final views are written. Executor transforms are deterministic and label-independent. Normal groups alternate between equal surface outputs and executor-distinct but semantically close outputs. Attack groups alternate within family between one attack/two benign views and three views from the same attack source with an equal malicious output. Single groups use deterministic within-dataset round-robin matching because the original datasets do not contain replay-matched benign and attack requests; this limitation is explicit.
+
+The final audit reports zero shared source IDs, request IDs, and graph-content hashes for every split pair. It also verifies the intended output-equality condition for all 4,742 groups. The construction ledger, immutable split IDs, source hashes, collision components, and duplicate maps are included in the artifact.
+
+\location Section 5.1, Table 2, Appendix A, and the construction/audit files.
+
+\subsection*{Comment 2: semantic/provenance graph definition}
+\begin{reviewcomment}
+The terms ``semantic graph'' and ``provenance-style graph'' need clearer definitions. The manuscript should specify the node types, edge types, graph construction rules, and the meaning of the four-dimensional node features, and explain which information represents execution semantics.
+\end{reviewcomment}
+
+\response We now define ``semantic graph'' as a typed graph encoding normalized trace-element roles, tokens, magnitude/recurrence, and relative order; ``provenance-style'' denotes directed temporal/attribute dependency organization and is explicitly distinguished from whole-system kernel provenance. Table 1 lists eight node types, four edge types, and each of the four features. The text gives separate ADFA-LD and CSIC construction rules, truncation limits, and executor-context edges. It also states which metadata is excluded from the neural input: split, group label, graph anomaly label, family, output hash, and semantic-output vector.
+
+\location Section 4.1 and Table 1.
+
+\subsection*{Comment 3: loss inconsistency}
+\begin{reviewcomment}
+The loss formulation in Figure 1 is inconsistent with the equations in the main text.
+\end{reviewcomment}
+
+\response Corrected. The encoder equation now contains all three terms,
+$\mathcal{L}_{enc}=\lambda_{con}\mathcal{L}_{con}+\lambda_{cls}\mathcal{L}_{cls}+\lambda_{proto}\mathcal{L}_{proto}$,
+with weights $(1,1,0.3)$. The head objective is separately stated as
+$\mathcal{L}_{head}=\mathcal{L}_{group}+0.25\mathcal{L}_{exec}$. Figure 1 displays exactly these two stages and no longer implies a different objective.
+
+\location Figure 1 and Eqs. (5)--(6) in Sections 4.2--4.3.
+
+\subsection*{Comment 4: experimental protocol consistency}
+\begin{reviewcomment}
+Some baselines are evaluated once, while BiGRU, GCN, and SAGCL-MD use different numbers of random seeds. The authors should explain this choice and provide clearer details on threshold selection, hyperparameter tuning, model selection, and baseline settings.
+\end{reviewcomment}
+
+\response All learned main methods and loss ablations now use the same seeds 41--45. Only deterministic output rules are single-run. Encoder and head early stopping are based on validation losses; group and executor thresholds are selected on validation F1 and frozen before test evaluation. The semantic rule additionally has a prespecified validation Normal-FPR$\leq5\%$ operating point. The architecture, optimizer, epochs, patience, batch size, learning rate, weight decay, prototype count, and pair rules are now reported. No test metric is used for model selection.
+
+\location Sections 5.2--5.3, Table 3, and Appendix A.
+
+\subsection*{Comment 5: cautious claims and localization}
+\begin{reviewcomment}
+The conclusions should clearly distinguish group-level detection from executor localization and avoid overclaiming practical deployment readiness.
+\end{reviewcomment}
+
+\response We agree and have rewritten the abstract and conclusion. The benchmark is consistently called a controlled projection. Group F1 and executor-localization F1 are reported separately. Although revised localization F1 is $0.7076\pm0.0117$, we explicitly state that it remains inadequate for unconditional targeted quarantine: a group alert should trigger corroboration, human review, or conservative group-wide containment. The manuscript no longer claims production readiness.
+
+\location Abstract, Sections 7.2--7.3, and Conclusion.
+
+\subsection*{Comment 6: contribution of CET}
+\begin{reviewcomment}
+Additional comparison or ablation analysis is needed to demonstrate the contribution of the Cross-Executor Transformer.
+\end{reviewcomment}
+
+\response We added four targeted controls: CET without anomaly logits, a logit-only head, an equal-capacity mean-pooling MLP, and equal-capacity DeepSets. Head parameter counts are 27,906, 27,842, 25,346, and 28,098, respectively. Full CET obtains Group F1 0.8460, versus 0.8092 for mean pooling and 0.8124 for DeepSets. Two-sided Holm-corrected $p$ values are 0.00058 and 0.00295. No-logit CET obtains 0.8469 and is indistinguishable from full CET, while logit-only obtains 0.7525. We therefore attribute the supported gain to relational processing of embeddings, not to reading three anomaly logits. We also note that CET's gain is mainly a better F1/FPR trade-off rather than higher CMER than every anomaly detector.
+
+\location Section 6.2, Figure 2, and Table 4.
+
+\subsection*{Comment 7: prototype and contrastive roles}
+\begin{reviewcomment}
+Additional ablation or sensitivity results would help clarify their individual contributions to detection performance and model stability.
+\end{reviewcomment}
+
+\response We retrained five seeds without contrastive loss, without prototype loss, and without both. Group F1 values are $0.8427\pm0.0117$, $0.8425\pm0.0031$, and $0.8443\pm0.0084$, compared with $0.8460\pm0.0056$ for full SAGCL-MD; none is significant after Holm correction. We also ran three-seed sensitivity over prototype weights 0.1/0.3/0.5 and contrastive margins 0/0.2/0.4. The manuscript now states the null result rather than claiming that either auxiliary objective is indispensable.
+
+\location Section 6.3, Table 5, and Figure 3.
+
+\section*{Reviewer 2}
+
+\subsection*{Comment 1: localization and automatic recovery}
+\begin{reviewcomment}
+Briefly discuss how the low executor localization F1-score might practically impact targeted automatic recovery or quarantine.
+\end{reviewcomment}
+
+\response Added. The revised score is higher than in the previous artifact, but still trails group detection. We explain that a localization error can quarantine a healthy replica while retaining a compromised one. We recommend corroborating telemetry or manual review before executor-specific isolation, with group-wide conservative containment as a safer fallback.
+
+\location Section 7.2.
+
+\subsection*{Comment 2: scaling beyond three executors}
+\begin{reviewcomment}
+Address how semantic alignment scales beyond the standard 3-out-of-5 models, particularly CET latency.
+\end{reviewcomment}
+
+\response We now give the attention complexity $O(N^2d+Nd^2)$ and activation memory $O(N^2+Nd)$. Across 500 timed repetitions, CPU CET-only median latency is 0.271, 0.340, 0.335, and 0.368 ms for $N=3,5,7,9$; encoder-plus-CET medians are 1.441, 1.814, 2.406, and 2.488 ms. We explicitly state that $N>3$ uses repeated views and measures computation only; it does not establish larger-set accuracy.
+
+\location Section 6.5 and Figure 4.
+
+\subsection*{Comment 3: recent literature}
+\begin{reviewcomment}
+Please cite up-to-date literature in graph contrastive learning for anomaly detection or provenance graph analysis.
+\end{reviewcomment}
+
+\response We added and discussed PROGRAPHER (USENIX Security 2023), GRADATE (AAAI 2023), MAG's analysis of graph-contrastive attribution (ECAI 2023), KAIROS (IEEE S\&P 2024), and MAGIC (USENIX Security 2024). These works are used to position both provenance representation and the need for component-specific contrastive controls.
+
+\location Sections 2.2--2.3 and the revised bibliography.
+
+\section*{Reviewer 3}
+
+\subsection*{Comment 1: benchmark validity, full algorithm, external traces}
+\begin{reviewcomment}
+Publish the complete projection algorithm and validate on genuine multi-executor or external provenance traces with held-out attacks.
+\end{reviewcomment}
+
+\response We publish the complete eight-step projection algorithm, including raw parsing, exact deduplication, projection-view collision union, split order, executor transformations, benign/attack composition, output observables, and pair sampling. We also disclose that ADFA-LD/CSIC have no native replay matching and that our single groups use deterministic within-dataset pairing.
+
+We add leave-one-attack-family and source-out tests, together with a five-seed StreamSpot experiment. StreamSpot contains native typed system-flow graphs and uses benign-only training with all drive-by-download attacks held out; encoder F1 is $0.9470\pm0.0375$. We do not present this as genuine multi-executor validation: it evaluates graph-encoder portability only. Genuine synchronized multi-executor provenance traces were not available, so the remaining gap is explicitly a principal limitation rather than silently approximated by another projection.
+
+\location Sections 5.1, 6.4, 7.3, Appendix A, and Appendix B.
+
+\subsection*{Comment 2: common-mode shortcut and relational isolation}
+\begin{reviewcomment}
+Add matched controls without anomaly logits. Evaluate leave-one-attack-family and source-out groups against equal-capacity pooling or set models.
+\end{reviewcomment}
+
+\response We added the requested no-logit CET, logit-only head, equal-capacity mean pooling, and equal-capacity DeepSets. No-logit CET matches full CET, logit-only is much weaker, and CET significantly exceeds both equal-capacity set controls. We also added leave-one-family and source-out evaluation. The latter performs poorly, so we explicitly concede that supervised, source-specific anomaly semantics remain a shortcut risk even though explicit logits are unnecessary.
+
+\location Sections 5.2, 6.2, 6.4, and 7.3.
+
+\subsection*{Comment 3: RuleVote validity}
+\begin{reviewcomment}
+Define the observable outputs and implement calibrated exact and semantic-tolerance voting baselines.
+\end{reviewcomment}
+
+\response The previous RuleVote has been removed. Exact disagreement observes three deterministic surface hashes and alerts only on non-unanimity. It obtains Group F1 0.5207, Normal FPR 0.5, and CMER 0: it detects all single compromises, alarms on all benign-divergent groups, and misses all equal-output common-mode groups. The semantic-tolerance voter observes maximum pairwise output-vector distance. Validation-F1 calibration degenerates to all-alert; the prespecified validation-FPR$\leq5\%$ operating point obtains F1 0.6701, FPR 0, and CMER 0. We report both rather than hiding the degenerate selection.
+
+\location Sections 5.2 and 6.1, Table 3.
+
+\subsection*{Comment 4: calibration and uncertainty}
+\begin{reviewcomment}
+Use validation-fixed thresholds, compatible intervals, prespecified or two-sided tests, and multi-seed ablations.
+\end{reviewcomment}
+
+\response Implemented in full. Checkpoints and thresholds are validation-fixed. All learned main methods and loss ablations use the same five seeds. We report sample SD and two-sided 95\% $t$ intervals. Hypothesis tests are two-sided Welch tests with Holm correction across 13 prespecified comparisons; Hedges' $g$ is reported. Deterministic voters use stratified request-level bootstrap intervals. The former best zero-FP run and one-tailed incompatible-run tests have been removed.
+
+\location Sections 5.3, 6.1--6.3, and Tables 3--5.
+
+\subsection*{Comment 5: reproducibility and shortcut assessment}
+\begin{reviewcomment}
+Provide node-feature encoding, graph truncation, transformation parameters, pair counts and sampling, prototype updates, software versions, immutable split identifiers, fixed repository revision, seeds, and commands.
+\end{reviewcomment}
+
+\response These details are now explicit. Table 1 defines features; graphs are capped at 64 nodes/192 edges; Section 5.1 gives all transformation and grouping rules. The pair ledger has 8,200 positive and 8,200 negative pairs, with no same-source negatives and no different-benign negatives. Section 4.2 gives prototype count, distance temperature, margin, update objective, and total loss. Section 5.3 lists software, hardware, seeds, optimizer, epochs, patience, and thresholds. Appendix A points to immutable split/source files, SHA-256 ledgers, commands, and the artifact revision manifest. The release package will be pushed to the cited repository before resubmission.
+
+\location Table 1; Sections 4.1--5.3; Appendix A; public artifact manifest.
+
+\section*{Closing statement}
+
+We thank the editor and reviewers again. Their comments led us to discover and correct evaluation weaknesses, replace the former results, add tests that both support and limit the method, and substantially narrow the claims. We believe the revised manuscript is more reproducible and scientifically defensible.
+
+Sincerely,\\
+Xiaodong Wang, on behalf of all authors
+
+\end{document}

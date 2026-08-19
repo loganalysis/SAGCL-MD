@@ -1,0 +1,27 @@
+{
+  "dataset": "StreamSpot ALL",
+  "graphs": 600,
+  "input_path": "D:\\articleWrite-first\\test-graph\\autoresearch\\data\\raw\\streamspot\\all.tsv",
+  "input_sha256": "715d7d22ce61e919cf72ecf095672467119dd0c356be93301c93154280c7b2ed",
+  "labels": {
+    "attack": 100,
+    "benign": 500
+  },
+  "license": "Apache-2.0",
+  "representation": "bounded heterogeneous type-flow graph retaining native entity types, relation types, and log-scaled frequencies",
+  "scenarios": {
+    "cnn": 100,
+    "download": 100,
+    "drive_by_download": 100,
+    "gmail": 100,
+    "vgame": 100,
+    "youtube": 100
+  },
+  "source_url": "https://github.com/sbustreamspot/sbustreamspot-data",
+  "split_counts": {
+    "test": 200,
+    "train": 300,
+    "val": 100
+  },
+  "training_policy": "benign-only: first 60 runs per benign scenario; validation: next 20; test: last 20 plus all held-out attack runs"
+}

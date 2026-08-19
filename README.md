@@ -1,5 +1,12 @@
 # Semantic Mimic Decision Consistency Benchmark
 
+> **IJMLC major-revision artifact (2026-08-19).** The leakage-controlled
+> benchmark, confirmatory scripts, multi-seed result tables, held-out tests,
+> StreamSpot transfer experiment, manuscript source, and checksum manifest
+> are documented in [`README_REVISION.md`](README_REVISION.md). The earlier
+> `sagcl_real_pub` artifact below is retained for provenance but is not the
+> source of the revised manuscript's reported numbers.
+
 This repository contains code and data for request-group consistency detection over heterogeneous executors. Each request is represented by three executor-level provenance-style graphs, and the model predicts whether the request group should raise an alert.
 
 The repository is intentionally self-contained for reproducibility.
