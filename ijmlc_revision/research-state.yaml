@@ -1,0 +1,28 @@
+schema_version: 1
+objective: Complete an evidence-backed major revision for IJMLC submission 819e1607-f932-4835-aa9d-8e6910836553.
+phase: reviewer3_closure_experiments
+last_updated: 2026-08-19T16:00:00+08:00
+confirmatory_protocol: protocols/revision_protocol_v1.md
+completed:
+  - audited submitted manuscript and public release
+  - identified random output hashes, impossible voting baseline, graph-content overlap, and test-based architecture selection
+  - locked confirmatory revision protocol
+  - rebuild source-first splits and executor projections
+  - validate zero leakage and pair sampling
+  - run five-seed main benchmark and ablations
+  - run held-out, scaling, and external provenance tests
+  - revise manuscript, figures, references, and point-by-point response
+  - compile and visually inspect final PDFs and archive
+  - create reproducibility commit 0f41efb80754e23db3010eee81f88a9354463be1 and tag ijmlc-revision-v2
+  - generate delivery manifest and upload-ready PDFs
+in_progress:
+  - run and audit the locked four-head matched family-out/source-out comparison
+  - revise manuscript, response, and cover letter from complete audited results
+pending:
+  - freeze and push the reviewer3-closure artifact release
+  - compile and visually inspect clean and marked line-numbered PDFs
+blocked: []
+author_actions:
+  - verify author names, affiliations, funding statements, and corresponding-author email
+  - verify the final public release tag and commit shown in the documents
+  - upload revised manuscript, response, cover letter, and source archive in the journal portal

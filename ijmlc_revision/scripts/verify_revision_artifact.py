@@ -134,6 +134,11 @@ def main() -> None:
     assert len(fold_summary) == 52 and all(int(row["runs"]) == 5 for row in fold_summary)
 
     manuscript = (REVISION / "manuscript" / "main.tex").read_text(encoding="utf-8")
+    generated_heldout = "\n".join(
+        (REVISION / "manuscript" / "generated" / name).read_text(encoding="utf-8")
+        for name in ("heldout_results_tables.tex", "heldout_family_appendix_table.tex")
+    )
+    manuscript_values = manuscript + "\n" + generated_heldout
     response = (REVISION / "manuscript" / "response_to_reviewers.tex").read_text(encoding="utf-8")
     cover = (REVISION / "manuscript" / "revision_cover_letter.tex").read_text(encoding="utf-8")
     joined = "\n".join((manuscript, response, cover))
@@ -150,7 +155,7 @@ def main() -> None:
         assert token in joined, token
     for row in family_macro + source_summary:
         for metric in ("group_f1", "cmer", "normal_fpr"):
-            assert f"{float(row[f'{metric}_mean']):.4f}" in manuscript
+            assert f"{float(row[f'{metric}_mean']):.4f}" in manuscript_values
     assert "\\section*{Statements and Declarations}" in manuscript
     assert "sn-basic" in manuscript and (REVISION / "manuscript" / "sn-basic.bst").is_file()
     assert "Implemented in full" not in response

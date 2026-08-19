@@ -6,6 +6,8 @@
 > are documented in [`README_REVISION.md`](README_REVISION.md). The earlier
 > `sagcl_real_pub` artifact below is retained for provenance but is not the
 > source of the revised manuscript's reported numbers.
+> The immutable revised artifact is tag
+> `ijmlc-revision-v3-reviewer3-closure`.
 
 This repository contains code and data for request-group consistency detection over heterogeneous executors. Each request is represented by three executor-level provenance-style graphs, and the model predicts whether the request group should raise an alert.
 

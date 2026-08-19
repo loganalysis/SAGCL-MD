@@ -94,4 +94,13 @@ pdflatex -interaction=nonstopmode -halt-on-error main.tex
 pdflatex -interaction=nonstopmode -halt-on-error main.tex
 pdflatex -interaction=nonstopmode -halt-on-error response_to_reviewers.tex
 pdflatex -interaction=nonstopmode -halt-on-error revision_cover_letter.tex
+python ../scripts/prepare_review_diff.py --old before_reviewer3_closure/main.tex --new main.tex --output main_review.tex --latexdiff "D:/Program Files/MiKTeX/miktex/bin/x64/latexdiff.exe"
+pdflatex -interaction=nonstopmode -halt-on-error main_review.tex
+bibtex main_review
+pdflatex -interaction=nonstopmode -halt-on-error main_review.tex
+pdflatex -interaction=nonstopmode -halt-on-error main_review.tex
 ```
+
+The review source uses `latexdiff --type=CFONT` and `lineno` without the
+`pagewise` option, so additions/deletions are color-marked and line numbering
+continues across pages.

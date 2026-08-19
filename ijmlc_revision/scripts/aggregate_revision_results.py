@@ -43,18 +43,14 @@ def main() -> None:
     streamspot_summary = summarize(streamspot, ["method"], ["f1", "fpr", "roc_auc", "average_precision"])
     streamspot_summary.to_csv(OUTPUT / "streamspot_summary.csv", index=False)
 
-    source = pd.read_csv(RESULTS / "heldout_source" / "metrics.csv")
-    source_summary = summarize(source, ["fold"], ["group_f1", "cmer", "normal_fpr", "localization_f1"])
+    closure = RESULTS / "reviewer3_closure"
+    source_summary = pd.read_csv(closure / "source_out_matched_summary.csv")
     source_summary.to_csv(OUTPUT / "source_out_summary.csv", index=False)
 
-    family_frames = []
-    for directory in sorted(RESULTS.glob("heldout_family*")):
-        path = directory / "metrics.csv"
-        if path.exists():
-            family_frames.append(pd.read_csv(path))
-    family = pd.concat(family_frames, ignore_index=True).drop_duplicates(subset=["fold", "seed"], keep="last")
-    family_summary = summarize(family, ["fold"], ["group_f1", "cmer", "normal_fpr", "localization_f1"])
+    family_summary = pd.read_csv(closure / "heldout_matched_fold_summary.csv")
     family_summary.to_csv(OUTPUT / "family_out_summary.csv", index=False)
+    family_macro = pd.read_csv(closure / "family_macro_summary.csv")
+    family_macro.to_csv(OUTPUT / "family_macro_summary.csv", index=False)
 
     sensitivity_frames = [pd.read_csv(path) for path in sorted((RESULTS / "sensitivity").glob("seed_*.csv"))]
     sensitivity = pd.concat(sensitivity_frames, ignore_index=True)
@@ -68,8 +64,9 @@ def main() -> None:
         "streamspot": streamspot_summary.to_dict(orient="records"),
         "source_out": source_summary.to_dict(orient="records"),
         "family_out": family_summary.to_dict(orient="records"),
+        "family_macro": family_macro.to_dict(orient="records"),
         "sensitivity": sensitivity_summary.to_dict(orient="records"),
-        "note": "All uncertainty intervals are two-sided 95% t intervals; sample SD uses ddof=1.",
+        "note": "Matched held-out outputs use seeds 41--45 and four heads on identical fold/request hashes. All learned-method uncertainty intervals are two-sided 95% t intervals; sample SD uses ddof=1.",
     }
     with (OUTPUT / "revision_summary.json").open("w", encoding="utf-8") as handle:
         json.dump(payload, handle, indent=2, allow_nan=True)

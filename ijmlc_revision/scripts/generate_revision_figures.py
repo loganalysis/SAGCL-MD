@@ -162,25 +162,13 @@ def scaling() -> None:
     save(fig, "Figure_4_scaling")
 
 
-def heldout() -> None:
-    data = pd.read_csv(RESULTS / "manuscript_tables" / "family_out_summary.csv")
-    data["label"] = data["fold"].str.replace("family:", "", regex=False).str.replace("_", " ")
-    data = data.sort_values("group_f1_mean")
-    fig, ax = plt.subplots(figsize=(3.55, 3.7))
-    ax.barh(np.arange(len(data)), data["group_f1_mean"], xerr=data["group_f1_sd"].fillna(0), color=GRAY, edgecolor="white", capsize=2)
-    ax.set_yticks(np.arange(len(data)), data["label"])
-    ax.set_xlim(0, 0.9)
-    ax.set_xlabel("Group F1 (held-out family)")
-    ax.set_title("Unseen-family generalization")
-    save(fig, "Figure_5_heldout_family")
-
-
 def main() -> None:
     pipeline()
     controls_and_ablation()
     sensitivity()
     scaling()
-    heldout()
+    # The matched Reviewer 3 holdout figure is generated separately by
+    # plot_reviewer3_matched.py from the audited four-head closure tables.
 
 
 if __name__ == "__main__":

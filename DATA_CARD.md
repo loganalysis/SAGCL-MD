@@ -1,5 +1,11 @@
 # Data Card
 
+> **Superseded for the IJMLC resubmission.** This card documents the retained
+> exploratory `sagcl_real_pub` artifact. It is not the source of any revised
+> manuscript number. Use `DATA_CARD_REVISION.md` and release tag
+> `ijmlc-revision-v3-reviewer3-closure` for the leakage-audited benchmark,
+> matched held-out controls, and frozen result files.
+
 ## Overview
 
 This release provides a request-group graph benchmark for heterogeneous mimic decision consistency. Each request group contains three executor views:
@@ -77,4 +83,3 @@ This data is intended for evaluating graph-based request-group consistency detec
 ## Limitations
 
 The executor groups are controlled projections built from public host and web security traces. They are useful for reproducible adjudication experiments, but they are not a substitute for telemetry from a deployed production system.
-
