@@ -110,9 +110,14 @@ def main():
     args.output_dir.mkdir(parents=True, exist_ok=True)
     data = load_revision_data(args.data_dir)
     rows = []
-    for path in sorted(args.results_root.glob("confirmatory_equalcap_seed*/confirmatory_metrics.csv")):
-        frame = pd.read_csv(path)
-        rows.extend(frame[frame["seed"].astype(str) != "deterministic"].to_dict("records"))
+    canonical_metrics = args.results_root / "confirmatory_v2" / "confirmatory_metrics.csv"
+    if canonical_metrics.exists():
+        confirmatory_frame = pd.read_csv(canonical_metrics)
+        rows.extend(confirmatory_frame[confirmatory_frame["seed"].astype(str) != "deterministic"].to_dict("records"))
+    else:
+        for path in sorted(args.results_root.glob("confirmatory_equalcap_seed*/confirmatory_metrics.csv")):
+            confirmatory_frame = pd.read_csv(path)
+            rows.extend(confirmatory_frame[confirmatory_frame["seed"].astype(str) != "deterministic"].to_dict("records"))
     baseline_path = args.results_root / "baselines" / "baseline_metrics.csv"
     if baseline_path.exists():
         rows.extend(pd.read_csv(baseline_path).to_dict("records"))
@@ -165,7 +170,9 @@ def main():
         raise RuntimeError(f"expected 13 prespecified comparisons, found {len(comparisons)}")
     pd.DataFrame(comparisons).sort_values("p_holm").to_csv(args.output_dir / "welch_holm.csv", index=False)
 
-    first_confirmatory = sorted(args.results_root.glob("confirmatory_equalcap_seed*/all_results.json"))[0]
+    first_confirmatory = args.results_root / "confirmatory_v2" / "all_results.json"
+    if not first_confirmatory.exists():
+        first_confirmatory = sorted(args.results_root.glob("confirmatory_equalcap_seed*/all_results.json"))[0]
     rule_results = json.loads(first_confirmatory.read_text(encoding="utf-8"))
     rule_uncertainty = {}
     rule_points = {}
