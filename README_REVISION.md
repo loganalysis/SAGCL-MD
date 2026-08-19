@@ -19,9 +19,7 @@ the provenance identifier.
 - `ijmlc_revision/scripts/`: construction, training, baseline, held-out,
   sensitivity, statistics, plotting, scaling, and verification code.
 - `ijmlc_revision/results/`: complete per-seed JSON/CSV outputs, fold manifests,
-  validation-fixed thresholds, audited summaries, and manuscript tables.
-- `ijmlc_revision/manuscript/`: revised manuscript, response, cover letter,
-  bibliography, and figures.
+  validation-fixed thresholds, audited summaries, and tabular result exports.
 - `RUN_COMMANDS.md`: exact commands used for every reported experiment.
 - `REVISION_ARTIFACT_MANIFEST.json` and `MANIFEST.sha256`: byte sizes and
   SHA-256 checksums for every distributed revision artifact.
@@ -50,7 +48,7 @@ uv run python ijmlc_revision/scripts/verify_revision_artifact.py
 ```
 
 This verifies the construction counts, zero-overlap leakage audit, headline
-metrics, held-out run counts, manuscript values, and PDF headers.
+metrics, held-out run counts, statistical outputs, protocols, and checksums.
 
 ## Reproduce the revised benchmark and experiments
 
@@ -90,7 +88,7 @@ uv run python ijmlc_revision/scripts/run_streamspot_external.py --seeds 41 42 43
 uv run python ijmlc_revision/scripts/measure_executor_scaling.py --repeats 500 --warmup 50
 ```
 
-Regenerate statistics, manuscript summaries, and figures:
+Regenerate statistics, tabular summaries, and figures:
 
 ```bash
 uv run python ijmlc_revision/scripts/compute_statistics.py

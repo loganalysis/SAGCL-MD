@@ -1,0 +1,7 @@
+{
+  "repeats": 10000,
+  "seed": 20260819,
+  "resampling_unit": "request_id",
+  "strata": "group_label",
+  "interval": "percentile_2.5_97.5"
+}

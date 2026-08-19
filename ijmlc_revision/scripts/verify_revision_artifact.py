@@ -1,4 +1,4 @@
-"""Verify data, matched controls, statistics, documents, and delivery files."""
+"""Verify the public data/code/results reproducibility artifact."""
 
 from __future__ import annotations
 
@@ -100,7 +100,18 @@ def main() -> None:
     assert {row["resampling_unit"] for row in rules} == {"request_id"}
 
     heldout = load_csv(RESULTS / "heldout_matched_v2_merged" / "metrics.csv")
+    merged_config = load_json(RESULTS / "heldout_matched_v2_merged" / "run_config.json")
+    assert merged_config["protocol"] == "reviewer3_matched_heldout_protocol_v2"
+    assert len(merged_config["partition_configs"]) == 3
+    partition_inputs = [entry["run_config"]["input_sha256"] for entry in merged_config["partition_configs"]]
+    assert partition_inputs[1:] == partition_inputs[:-1]
+    for entry in merged_config["partition_configs"]:
+        config = entry["run_config"]
+        assert set(config["methods"]) == {"cet_full", "cet_no_logits", "mean_pool", "deepsets"}
+        assert set(config["seeds"]) == {41, 42, 43, 44, 45}
     assert len(heldout) == 260
+    assert len(list((RESULTS / "heldout_matched_v2_merged").glob("run_*_seed_*.json"))) == 65
+    assert len(load_json(RESULTS / "heldout_matched_v2_merged" / "all_results.json")) == 260
     assert {int(row["seed"]) for row in heldout} == {41, 42, 43, 44, 45}
     assert {row["method"] for row in heldout} == {
         "cet_full",
@@ -132,54 +143,48 @@ def main() -> None:
     assert len(family_macro) == 4 and all(int(row["runs"]) == 5 for row in family_macro)
     assert len(source_summary) == 8 and all(int(row["runs"]) == 5 for row in source_summary)
     assert len(fold_summary) == 52 and all(int(row["runs"]) == 5 for row in fold_summary)
-
-    manuscript = (REVISION / "manuscript" / "main.tex").read_text(encoding="utf-8")
-    generated_heldout = "\n".join(
-        (REVISION / "manuscript" / "generated" / name).read_text(encoding="utf-8")
-        for name in ("heldout_results_tables.tex", "heldout_family_appendix_table.tex")
+    family_full = next(row for row in family_macro if row["method"] == "cet_full")
+    close(family_full["group_f1_mean"], 0.4684010479145658)
+    close(family_full["cmer_mean"], 0.5811548264145667)
+    close(family_full["normal_fpr_mean"], 0.11635287789133937)
+    adfa_rows = [row for row in source_summary if row["fold"] == "source:adfa"]
+    assert len(adfa_rows) == 4
+    for row in adfa_rows:
+        close(row["group_f1_mean"], 0.5842105263157895)
+        close(row["cmer_mean"], 1.0)
+        close(row["normal_fpr_mean"], 1.0)
+    csic_full = next(
+        row for row in source_summary
+        if row["fold"] == "source:csic" and row["method"] == "cet_full"
     )
-    manuscript_values = manuscript + "\n" + generated_heldout
-    response = (REVISION / "manuscript" / "response_to_reviewers.tex").read_text(encoding="utf-8")
-    cover = (REVISION / "manuscript" / "revision_cover_letter.tex").read_text(encoding="utf-8")
-    joined = "\n".join((manuscript, response, cover))
-    for token in (
-        "4,742",
-        "14,226",
-        "0.8460",
-        "0.6526",
-        "0.1290",
-        "0.7076",
-        "0.9470",
-        "ijmlc-revision-v3-reviewer3-closure",
-    ):
-        assert token in joined, token
-    for row in family_macro + source_summary:
-        for metric in ("group_f1", "cmer", "normal_fpr"):
-            assert f"{float(row[f'{metric}_mean']):.4f}" in manuscript_values
-    assert "\\section*{Statements and Declarations}" in manuscript
-    assert "sn-basic" in manuscript and (REVISION / "manuscript" / "sn-basic.bst").is_file()
-    assert "Implemented in full" not in response
-    assert "implemented in full" not in response
-    assert "will be pushed before" not in joined
-    assert "seeds 41--43" in manuscript and "seeds 41--45" in manuscript
+    close(csic_full["group_f1_mean"], 0.7345090850743128)
+    close(csic_full["normal_fpr_mean"], 0.8455555555555556)
 
-    review_source = REVISION / "manuscript" / "main_review.tex"
-    review_text = review_source.read_text(encoding="utf-8")
-    assert "\\linenumbers" in review_text and "DIFadd" in review_text
-    delivery = REVISION / "submission"
-    for name in (
-        "IJMLC_Revised_Manuscript.pdf",
-        "IJMLC_Revised_Manuscript_Marked_LineNumbered.pdf",
-        "IJMLC_Response_to_Reviewers.pdf",
-        "IJMLC_Revision_Cover_Letter.pdf",
+    for relative in (
+        "RUN_COMMANDS.md",
+        "protocols/revision_protocol_v1.md",
+        "protocols/reviewer3_matched_heldout_protocol_v2.md",
     ):
-        path = delivery / name
-        assert path.stat().st_size > 10_000
-        assert path.read_bytes()[:5] == b"%PDF-"
+        assert (REVISION / relative).is_file(), relative
+    assert (ROOT / "README_REVISION.md").is_file()
+    assert (ROOT / "DATA_CARD_REVISION.md").is_file()
+    assert (ROOT / "pyproject.toml").is_file()
+    assert (ROOT / "uv.lock").is_file()
+
+    checksum_manifest = ROOT / "MANIFEST.sha256"
+    if checksum_manifest.exists():
+        entries = 0
+        for line in checksum_manifest.read_text(encoding="utf-8").splitlines():
+            expected, relative = line.split("  ", 1)
+            target = ROOT / Path(relative)
+            assert target.is_file(), relative
+            assert sha256(target) == expected, relative
+            entries += 1
+        assert entries > 0
 
     print(
         "PASS: data/leakage ledgers, five-seed intervals, 13 tests, stratified "
-        "bootstrap, 260 matched held-out rows, documents, and four PDFs agree."
+        "bootstrap, 260 matched held-out rows, commands, protocols, and checksums agree."
     )
 
 

@@ -1,0 +1,807 @@
+{
+  "protocol": "reviewer3_matched_heldout_protocol_v2",
+  "input": "D:\\articleWrite-first\\test-graph\\ijmlc_revision\\results\\heldout_matched_v2_merged\\metrics.csv",
+  "rows": 260,
+  "folds": 13,
+  "methods": [
+    "cet_full",
+    "cet_no_logits",
+    "deepsets",
+    "mean_pool"
+  ],
+  "seeds": [
+    41,
+    42,
+    43,
+    44,
+    45
+  ],
+  "checks": {
+    "all_fold_seed_cells_have_four_methods": true,
+    "train_val_test_counts_match_within_cells": true,
+    "train_val_test_request_hashes_match_within_cells": true,
+    "validation_thresholds_present": true
+  },
+  "fold_seed_audit": [
+    {
+      "fold": "family:adduser",
+      "seed": 41,
+      "methods": [
+        "cet_full",
+        "cet_no_logits",
+        "deepsets",
+        "mean_pool"
+      ],
+      "test_request_sha256": "b294ab12501a95509ff8f042b497bad7e90340542714eae79225df61c4b5a6bc",
+      "matched": true
+    },
+    {
+      "fold": "family:adduser",
+      "seed": 42,
+      "methods": [
+        "cet_full",
+        "cet_no_logits",
+        "deepsets",
+        "mean_pool"
+      ],
+      "test_request_sha256": "b294ab12501a95509ff8f042b497bad7e90340542714eae79225df61c4b5a6bc",
+      "matched": true
+    },
+    {
+      "fold": "family:adduser",
+      "seed": 43,
+      "methods": [
+        "cet_full",
+        "cet_no_logits",
+        "deepsets",
+        "mean_pool"
+      ],
+      "test_request_sha256": "b294ab12501a95509ff8f042b497bad7e90340542714eae79225df61c4b5a6bc",
+      "matched": true
+    },
+    {
+      "fold": "family:adduser",
+      "seed": 44,
+      "methods": [
+        "cet_full",
+        "cet_no_logits",
+        "deepsets",
+        "mean_pool"
+      ],
+      "test_request_sha256": "b294ab12501a95509ff8f042b497bad7e90340542714eae79225df61c4b5a6bc",
+      "matched": true
+    },
+    {
+      "fold": "family:adduser",
+      "seed": 45,
+      "methods": [
+        "cet_full",
+        "cet_no_logits",
+        "deepsets",
+        "mean_pool"
+      ],
+      "test_request_sha256": "b294ab12501a95509ff8f042b497bad7e90340542714eae79225df61c4b5a6bc",
+      "matched": true
+    },
+    {
+      "fold": "family:command_injection",
+      "seed": 41,
+      "methods": [
+        "cet_full",
+        "cet_no_logits",
+        "deepsets",
+        "mean_pool"
+      ],
+      "test_request_sha256": "7132dc4797067d48a483a853914e4d3b934610025b2fd0376f795d9eea3f311c",
+      "matched": true
+    },
+    {
+      "fold": "family:command_injection",
+      "seed": 42,
+      "methods": [
+        "cet_full",
+        "cet_no_logits",
+        "deepsets",
+        "mean_pool"
+      ],
+      "test_request_sha256": "7132dc4797067d48a483a853914e4d3b934610025b2fd0376f795d9eea3f311c",
+      "matched": true
+    },
+    {
+      "fold": "family:command_injection",
+      "seed": 43,
+      "methods": [
+        "cet_full",
+        "cet_no_logits",
+        "deepsets",
+        "mean_pool"
+      ],
+      "test_request_sha256": "7132dc4797067d48a483a853914e4d3b934610025b2fd0376f795d9eea3f311c",
+      "matched": true
+    },
+    {
+      "fold": "family:command_injection",
+      "seed": 44,
+      "methods": [
+        "cet_full",
+        "cet_no_logits",
+        "deepsets",
+        "mean_pool"
+      ],
+      "test_request_sha256": "7132dc4797067d48a483a853914e4d3b934610025b2fd0376f795d9eea3f311c",
+      "matched": true
+    },
+    {
+      "fold": "family:command_injection",
+      "seed": 45,
+      "methods": [
+        "cet_full",
+        "cet_no_logits",
+        "deepsets",
+        "mean_pool"
+      ],
+      "test_request_sha256": "7132dc4797067d48a483a853914e4d3b934610025b2fd0376f795d9eea3f311c",
+      "matched": true
+    },
+    {
+      "fold": "family:exfiltration",
+      "seed": 41,
+      "methods": [
+        "cet_full",
+        "cet_no_logits",
+        "deepsets",
+        "mean_pool"
+      ],
+      "test_request_sha256": "16f671a495f869b54539c4ba0bea9aef07f03af628d6af344bb4b7336fb2ba2c",
+      "matched": true
+    },
+    {
+      "fold": "family:exfiltration",
+      "seed": 42,
+      "methods": [
+        "cet_full",
+        "cet_no_logits",
+        "deepsets",
+        "mean_pool"
+      ],
+      "test_request_sha256": "16f671a495f869b54539c4ba0bea9aef07f03af628d6af344bb4b7336fb2ba2c",
+      "matched": true
+    },
+    {
+      "fold": "family:exfiltration",
+      "seed": 43,
+      "methods": [
+        "cet_full",
+        "cet_no_logits",
+        "deepsets",
+        "mean_pool"
+      ],
+      "test_request_sha256": "16f671a495f869b54539c4ba0bea9aef07f03af628d6af344bb4b7336fb2ba2c",
+      "matched": true
+    },
+    {
+      "fold": "family:exfiltration",
+      "seed": 44,
+      "methods": [
+        "cet_full",
+        "cet_no_logits",
+        "deepsets",
+        "mean_pool"
+      ],
+      "test_request_sha256": "16f671a495f869b54539c4ba0bea9aef07f03af628d6af344bb4b7336fb2ba2c",
+      "matched": true
+    },
+    {
+      "fold": "family:exfiltration",
+      "seed": 45,
+      "methods": [
+        "cet_full",
+        "cet_no_logits",
+        "deepsets",
+        "mean_pool"
+      ],
+      "test_request_sha256": "16f671a495f869b54539c4ba0bea9aef07f03af628d6af344bb4b7336fb2ba2c",
+      "matched": true
+    },
+    {
+      "fold": "family:hydra_ftp",
+      "seed": 41,
+      "methods": [
+        "cet_full",
+        "cet_no_logits",
+        "deepsets",
+        "mean_pool"
+      ],
+      "test_request_sha256": "eb6ce7d6837debd32a5a2a515ed7ec23fd3b30e280867c7c721af0dd0d8832a0",
+      "matched": true
+    },
+    {
+      "fold": "family:hydra_ftp",
+      "seed": 42,
+      "methods": [
+        "cet_full",
+        "cet_no_logits",
+        "deepsets",
+        "mean_pool"
+      ],
+      "test_request_sha256": "eb6ce7d6837debd32a5a2a515ed7ec23fd3b30e280867c7c721af0dd0d8832a0",
+      "matched": true
+    },
+    {
+      "fold": "family:hydra_ftp",
+      "seed": 43,
+      "methods": [
+        "cet_full",
+        "cet_no_logits",
+        "deepsets",
+        "mean_pool"
+      ],
+      "test_request_sha256": "eb6ce7d6837debd32a5a2a515ed7ec23fd3b30e280867c7c721af0dd0d8832a0",
+      "matched": true
+    },
+    {
+      "fold": "family:hydra_ftp",
+      "seed": 44,
+      "methods": [
+        "cet_full",
+        "cet_no_logits",
+        "deepsets",
+        "mean_pool"
+      ],
+      "test_request_sha256": "eb6ce7d6837debd32a5a2a515ed7ec23fd3b30e280867c7c721af0dd0d8832a0",
+      "matched": true
+    },
+    {
+      "fold": "family:hydra_ftp",
+      "seed": 45,
+      "methods": [
+        "cet_full",
+        "cet_no_logits",
+        "deepsets",
+        "mean_pool"
+      ],
+      "test_request_sha256": "eb6ce7d6837debd32a5a2a515ed7ec23fd3b30e280867c7c721af0dd0d8832a0",
+      "matched": true
+    },
+    {
+      "fold": "family:hydra_ssh",
+      "seed": 41,
+      "methods": [
+        "cet_full",
+        "cet_no_logits",
+        "deepsets",
+        "mean_pool"
+      ],
+      "test_request_sha256": "687ef615c627472045f5a1eb20e2936e3106a86dc557b70ab281336fa2bb5780",
+      "matched": true
+    },
+    {
+      "fold": "family:hydra_ssh",
+      "seed": 42,
+      "methods": [
+        "cet_full",
+        "cet_no_logits",
+        "deepsets",
+        "mean_pool"
+      ],
+      "test_request_sha256": "687ef615c627472045f5a1eb20e2936e3106a86dc557b70ab281336fa2bb5780",
+      "matched": true
+    },
+    {
+      "fold": "family:hydra_ssh",
+      "seed": 43,
+      "methods": [
+        "cet_full",
+        "cet_no_logits",
+        "deepsets",
+        "mean_pool"
+      ],
+      "test_request_sha256": "687ef615c627472045f5a1eb20e2936e3106a86dc557b70ab281336fa2bb5780",
+      "matched": true
+    },
+    {
+      "fold": "family:hydra_ssh",
+      "seed": 44,
+      "methods": [
+        "cet_full",
+        "cet_no_logits",
+        "deepsets",
+        "mean_pool"
+      ],
+      "test_request_sha256": "687ef615c627472045f5a1eb20e2936e3106a86dc557b70ab281336fa2bb5780",
+      "matched": true
+    },
+    {
+      "fold": "family:hydra_ssh",
+      "seed": 45,
+      "methods": [
+        "cet_full",
+        "cet_no_logits",
+        "deepsets",
+        "mean_pool"
+      ],
+      "test_request_sha256": "687ef615c627472045f5a1eb20e2936e3106a86dc557b70ab281336fa2bb5780",
+      "matched": true
+    },
+    {
+      "fold": "family:java_meterpreter",
+      "seed": 41,
+      "methods": [
+        "cet_full",
+        "cet_no_logits",
+        "deepsets",
+        "mean_pool"
+      ],
+      "test_request_sha256": "da830f1c07adfd07aad5b2a4e5be3e7b99523a8f01defac7c2890375c084889e",
+      "matched": true
+    },
+    {
+      "fold": "family:java_meterpreter",
+      "seed": 42,
+      "methods": [
+        "cet_full",
+        "cet_no_logits",
+        "deepsets",
+        "mean_pool"
+      ],
+      "test_request_sha256": "da830f1c07adfd07aad5b2a4e5be3e7b99523a8f01defac7c2890375c084889e",
+      "matched": true
+    },
+    {
+      "fold": "family:java_meterpreter",
+      "seed": 43,
+      "methods": [
+        "cet_full",
+        "cet_no_logits",
+        "deepsets",
+        "mean_pool"
+      ],
+      "test_request_sha256": "da830f1c07adfd07aad5b2a4e5be3e7b99523a8f01defac7c2890375c084889e",
+      "matched": true
+    },
+    {
+      "fold": "family:java_meterpreter",
+      "seed": 44,
+      "methods": [
+        "cet_full",
+        "cet_no_logits",
+        "deepsets",
+        "mean_pool"
+      ],
+      "test_request_sha256": "da830f1c07adfd07aad5b2a4e5be3e7b99523a8f01defac7c2890375c084889e",
+      "matched": true
+    },
+    {
+      "fold": "family:java_meterpreter",
+      "seed": 45,
+      "methods": [
+        "cet_full",
+        "cet_no_logits",
+        "deepsets",
+        "mean_pool"
+      ],
+      "test_request_sha256": "da830f1c07adfd07aad5b2a4e5be3e7b99523a8f01defac7c2890375c084889e",
+      "matched": true
+    },
+    {
+      "fold": "family:meterpreter",
+      "seed": 41,
+      "methods": [
+        "cet_full",
+        "cet_no_logits",
+        "deepsets",
+        "mean_pool"
+      ],
+      "test_request_sha256": "4b2eb06d677f77a474fb8f65e01787c327e5b2b10a36b066bf445393e68ec29f",
+      "matched": true
+    },
+    {
+      "fold": "family:meterpreter",
+      "seed": 42,
+      "methods": [
+        "cet_full",
+        "cet_no_logits",
+        "deepsets",
+        "mean_pool"
+      ],
+      "test_request_sha256": "4b2eb06d677f77a474fb8f65e01787c327e5b2b10a36b066bf445393e68ec29f",
+      "matched": true
+    },
+    {
+      "fold": "family:meterpreter",
+      "seed": 43,
+      "methods": [
+        "cet_full",
+        "cet_no_logits",
+        "deepsets",
+        "mean_pool"
+      ],
+      "test_request_sha256": "4b2eb06d677f77a474fb8f65e01787c327e5b2b10a36b066bf445393e68ec29f",
+      "matched": true
+    },
+    {
+      "fold": "family:meterpreter",
+      "seed": 44,
+      "methods": [
+        "cet_full",
+        "cet_no_logits",
+        "deepsets",
+        "mean_pool"
+      ],
+      "test_request_sha256": "4b2eb06d677f77a474fb8f65e01787c327e5b2b10a36b066bf445393e68ec29f",
+      "matched": true
+    },
+    {
+      "fold": "family:meterpreter",
+      "seed": 45,
+      "methods": [
+        "cet_full",
+        "cet_no_logits",
+        "deepsets",
+        "mean_pool"
+      ],
+      "test_request_sha256": "4b2eb06d677f77a474fb8f65e01787c327e5b2b10a36b066bf445393e68ec29f",
+      "matched": true
+    },
+    {
+      "fold": "family:other_anomaly",
+      "seed": 41,
+      "methods": [
+        "cet_full",
+        "cet_no_logits",
+        "deepsets",
+        "mean_pool"
+      ],
+      "test_request_sha256": "bcf3b7c154e0a907ab828bd6bb792f87da1f858d46cb447176f2fd309725797a",
+      "matched": true
+    },
+    {
+      "fold": "family:other_anomaly",
+      "seed": 42,
+      "methods": [
+        "cet_full",
+        "cet_no_logits",
+        "deepsets",
+        "mean_pool"
+      ],
+      "test_request_sha256": "bcf3b7c154e0a907ab828bd6bb792f87da1f858d46cb447176f2fd309725797a",
+      "matched": true
+    },
+    {
+      "fold": "family:other_anomaly",
+      "seed": 43,
+      "methods": [
+        "cet_full",
+        "cet_no_logits",
+        "deepsets",
+        "mean_pool"
+      ],
+      "test_request_sha256": "bcf3b7c154e0a907ab828bd6bb792f87da1f858d46cb447176f2fd309725797a",
+      "matched": true
+    },
+    {
+      "fold": "family:other_anomaly",
+      "seed": 44,
+      "methods": [
+        "cet_full",
+        "cet_no_logits",
+        "deepsets",
+        "mean_pool"
+      ],
+      "test_request_sha256": "bcf3b7c154e0a907ab828bd6bb792f87da1f858d46cb447176f2fd309725797a",
+      "matched": true
+    },
+    {
+      "fold": "family:other_anomaly",
+      "seed": 45,
+      "methods": [
+        "cet_full",
+        "cet_no_logits",
+        "deepsets",
+        "mean_pool"
+      ],
+      "test_request_sha256": "bcf3b7c154e0a907ab828bd6bb792f87da1f858d46cb447176f2fd309725797a",
+      "matched": true
+    },
+    {
+      "fold": "family:sql_injection",
+      "seed": 41,
+      "methods": [
+        "cet_full",
+        "cet_no_logits",
+        "deepsets",
+        "mean_pool"
+      ],
+      "test_request_sha256": "898d3f0815991dcfd3bae31611c05c74863b1499e8ef55713a89fb0cb8164fa9",
+      "matched": true
+    },
+    {
+      "fold": "family:sql_injection",
+      "seed": 42,
+      "methods": [
+        "cet_full",
+        "cet_no_logits",
+        "deepsets",
+        "mean_pool"
+      ],
+      "test_request_sha256": "898d3f0815991dcfd3bae31611c05c74863b1499e8ef55713a89fb0cb8164fa9",
+      "matched": true
+    },
+    {
+      "fold": "family:sql_injection",
+      "seed": 43,
+      "methods": [
+        "cet_full",
+        "cet_no_logits",
+        "deepsets",
+        "mean_pool"
+      ],
+      "test_request_sha256": "898d3f0815991dcfd3bae31611c05c74863b1499e8ef55713a89fb0cb8164fa9",
+      "matched": true
+    },
+    {
+      "fold": "family:sql_injection",
+      "seed": 44,
+      "methods": [
+        "cet_full",
+        "cet_no_logits",
+        "deepsets",
+        "mean_pool"
+      ],
+      "test_request_sha256": "898d3f0815991dcfd3bae31611c05c74863b1499e8ef55713a89fb0cb8164fa9",
+      "matched": true
+    },
+    {
+      "fold": "family:sql_injection",
+      "seed": 45,
+      "methods": [
+        "cet_full",
+        "cet_no_logits",
+        "deepsets",
+        "mean_pool"
+      ],
+      "test_request_sha256": "898d3f0815991dcfd3bae31611c05c74863b1499e8ef55713a89fb0cb8164fa9",
+      "matched": true
+    },
+    {
+      "fold": "family:web_shell",
+      "seed": 41,
+      "methods": [
+        "cet_full",
+        "cet_no_logits",
+        "deepsets",
+        "mean_pool"
+      ],
+      "test_request_sha256": "a653061324f1167af6743be2faf0f073cf28ed68e53c2692a593b7d1c72e0232",
+      "matched": true
+    },
+    {
+      "fold": "family:web_shell",
+      "seed": 42,
+      "methods": [
+        "cet_full",
+        "cet_no_logits",
+        "deepsets",
+        "mean_pool"
+      ],
+      "test_request_sha256": "a653061324f1167af6743be2faf0f073cf28ed68e53c2692a593b7d1c72e0232",
+      "matched": true
+    },
+    {
+      "fold": "family:web_shell",
+      "seed": 43,
+      "methods": [
+        "cet_full",
+        "cet_no_logits",
+        "deepsets",
+        "mean_pool"
+      ],
+      "test_request_sha256": "a653061324f1167af6743be2faf0f073cf28ed68e53c2692a593b7d1c72e0232",
+      "matched": true
+    },
+    {
+      "fold": "family:web_shell",
+      "seed": 44,
+      "methods": [
+        "cet_full",
+        "cet_no_logits",
+        "deepsets",
+        "mean_pool"
+      ],
+      "test_request_sha256": "a653061324f1167af6743be2faf0f073cf28ed68e53c2692a593b7d1c72e0232",
+      "matched": true
+    },
+    {
+      "fold": "family:web_shell",
+      "seed": 45,
+      "methods": [
+        "cet_full",
+        "cet_no_logits",
+        "deepsets",
+        "mean_pool"
+      ],
+      "test_request_sha256": "a653061324f1167af6743be2faf0f073cf28ed68e53c2692a593b7d1c72e0232",
+      "matched": true
+    },
+    {
+      "fold": "family:xss",
+      "seed": 41,
+      "methods": [
+        "cet_full",
+        "cet_no_logits",
+        "deepsets",
+        "mean_pool"
+      ],
+      "test_request_sha256": "07e62e1cec9cbc0c11f70ad550caa17effe0e522cd66f953ce5e295014d65947",
+      "matched": true
+    },
+    {
+      "fold": "family:xss",
+      "seed": 42,
+      "methods": [
+        "cet_full",
+        "cet_no_logits",
+        "deepsets",
+        "mean_pool"
+      ],
+      "test_request_sha256": "07e62e1cec9cbc0c11f70ad550caa17effe0e522cd66f953ce5e295014d65947",
+      "matched": true
+    },
+    {
+      "fold": "family:xss",
+      "seed": 43,
+      "methods": [
+        "cet_full",
+        "cet_no_logits",
+        "deepsets",
+        "mean_pool"
+      ],
+      "test_request_sha256": "07e62e1cec9cbc0c11f70ad550caa17effe0e522cd66f953ce5e295014d65947",
+      "matched": true
+    },
+    {
+      "fold": "family:xss",
+      "seed": 44,
+      "methods": [
+        "cet_full",
+        "cet_no_logits",
+        "deepsets",
+        "mean_pool"
+      ],
+      "test_request_sha256": "07e62e1cec9cbc0c11f70ad550caa17effe0e522cd66f953ce5e295014d65947",
+      "matched": true
+    },
+    {
+      "fold": "family:xss",
+      "seed": 45,
+      "methods": [
+        "cet_full",
+        "cet_no_logits",
+        "deepsets",
+        "mean_pool"
+      ],
+      "test_request_sha256": "07e62e1cec9cbc0c11f70ad550caa17effe0e522cd66f953ce5e295014d65947",
+      "matched": true
+    },
+    {
+      "fold": "source:adfa",
+      "seed": 41,
+      "methods": [
+        "cet_full",
+        "cet_no_logits",
+        "deepsets",
+        "mean_pool"
+      ],
+      "test_request_sha256": "26b69ec2277bb3fccfbbe7e86cf5e170614280fffae34bb6fe75f03590dc71cf",
+      "matched": true
+    },
+    {
+      "fold": "source:adfa",
+      "seed": 42,
+      "methods": [
+        "cet_full",
+        "cet_no_logits",
+        "deepsets",
+        "mean_pool"
+      ],
+      "test_request_sha256": "26b69ec2277bb3fccfbbe7e86cf5e170614280fffae34bb6fe75f03590dc71cf",
+      "matched": true
+    },
+    {
+      "fold": "source:adfa",
+      "seed": 43,
+      "methods": [
+        "cet_full",
+        "cet_no_logits",
+        "deepsets",
+        "mean_pool"
+      ],
+      "test_request_sha256": "26b69ec2277bb3fccfbbe7e86cf5e170614280fffae34bb6fe75f03590dc71cf",
+      "matched": true
+    },
+    {
+      "fold": "source:adfa",
+      "seed": 44,
+      "methods": [
+        "cet_full",
+        "cet_no_logits",
+        "deepsets",
+        "mean_pool"
+      ],
+      "test_request_sha256": "26b69ec2277bb3fccfbbe7e86cf5e170614280fffae34bb6fe75f03590dc71cf",
+      "matched": true
+    },
+    {
+      "fold": "source:adfa",
+      "seed": 45,
+      "methods": [
+        "cet_full",
+        "cet_no_logits",
+        "deepsets",
+        "mean_pool"
+      ],
+      "test_request_sha256": "26b69ec2277bb3fccfbbe7e86cf5e170614280fffae34bb6fe75f03590dc71cf",
+      "matched": true
+    },
+    {
+      "fold": "source:csic",
+      "seed": 41,
+      "methods": [
+        "cet_full",
+        "cet_no_logits",
+        "deepsets",
+        "mean_pool"
+      ],
+      "test_request_sha256": "0fb6ad44d602aa68891e65d6c997fe7281baf51738421e1e796a45a99102754b",
+      "matched": true
+    },
+    {
+      "fold": "source:csic",
+      "seed": 42,
+      "methods": [
+        "cet_full",
+        "cet_no_logits",
+        "deepsets",
+        "mean_pool"
+      ],
+      "test_request_sha256": "0fb6ad44d602aa68891e65d6c997fe7281baf51738421e1e796a45a99102754b",
+      "matched": true
+    },
+    {
+      "fold": "source:csic",
+      "seed": 43,
+      "methods": [
+        "cet_full",
+        "cet_no_logits",
+        "deepsets",
+        "mean_pool"
+      ],
+      "test_request_sha256": "0fb6ad44d602aa68891e65d6c997fe7281baf51738421e1e796a45a99102754b",
+      "matched": true
+    },
+    {
+      "fold": "source:csic",
+      "seed": 44,
+      "methods": [
+        "cet_full",
+        "cet_no_logits",
+        "deepsets",
+        "mean_pool"
+      ],
+      "test_request_sha256": "0fb6ad44d602aa68891e65d6c997fe7281baf51738421e1e796a45a99102754b",
+      "matched": true
+    },
+    {
+      "fold": "source:csic",
+      "seed": 45,
+      "methods": [
+        "cet_full",
+        "cet_no_logits",
+        "deepsets",
+        "mean_pool"
+      ],
+      "test_request_sha256": "0fb6ad44d602aa68891e65d6c997fe7281baf51738421e1e796a45a99102754b",
+      "matched": true
+    }
+  ]
+}

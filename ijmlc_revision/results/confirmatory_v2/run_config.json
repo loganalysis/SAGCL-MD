@@ -1,0 +1,58 @@
+{
+  "protocol": "revision_protocol_v1_post_equal_capacity_heads",
+  "seeds": [
+    41,
+    42,
+    43,
+    44,
+    45
+  ],
+  "methods": [
+    "cet_full",
+    "cet_full_no_contrastive",
+    "cet_full_no_contrastive_no_prototype",
+    "cet_full_no_prototype",
+    "cet_no_logits",
+    "deepsets",
+    "independent_max",
+    "logit_only",
+    "mean_pool"
+  ],
+  "deterministic_methods": [
+    "exact_disagreement",
+    "semantic_tolerance"
+  ],
+  "source_runs": [
+    {
+      "seed": 41,
+      "directory": "D:\\articleWrite-first\\test-graph\\ijmlc_revision\\results\\confirmatory_equalcap_seed41",
+      "seed_json_sha256": "ce20e98dfc69a3361e843d3ae15616331c4530222517875f5b66daac8a89923f",
+      "metrics_sha256": "2217c50953339a9f90c90bea5e73b7af84aba8f5179045868da9070d96da488c"
+    },
+    {
+      "seed": 42,
+      "directory": "D:\\articleWrite-first\\test-graph\\ijmlc_revision\\results\\confirmatory_equalcap_seed42",
+      "seed_json_sha256": "1158b9ed1bc8bc17ffb22e4a813c4c551c3032bc71990933d3a82df979761b9d",
+      "metrics_sha256": "1ee864a5d925762b9f695c9aeb50fb7087b22de4d7eb52338148983a2c9713bb"
+    },
+    {
+      "seed": 43,
+      "directory": "D:\\articleWrite-first\\test-graph\\ijmlc_revision\\results\\confirmatory_equalcap_seed43",
+      "seed_json_sha256": "65af0519d88119a2ca63b24e85eb4b48ea505e8c0506b73b7aecac636f87cc27",
+      "metrics_sha256": "70bf010de0c0f43e6c96a44c4afe5921ef60a340a6f77e753f51f047b806dcfc"
+    },
+    {
+      "seed": 44,
+      "directory": "D:\\articleWrite-first\\test-graph\\ijmlc_revision\\results\\confirmatory_equalcap_seed44",
+      "seed_json_sha256": "2cf02359fec9d652a0065666fbbd2a9a60b16c03c45ce668608346a92c4aef7c",
+      "metrics_sha256": "6ef320b527aa0d09e92623ba494732f73d11245a8769cc2ba01f276b49543109"
+    },
+    {
+      "seed": 45,
+      "directory": "D:\\articleWrite-first\\test-graph\\ijmlc_revision\\results\\confirmatory_equalcap_seed45",
+      "seed_json_sha256": "f9714a3aaf1d1d02fed7d850768e8fef3663a4a13f874a207c934fda39359231",
+      "metrics_sha256": "57a0c82d3ee2bc594d613d9472593847f06785d5b41b03eb1cd21a8890b2cd88"
+    }
+  ],
+  "consolidation_script_sha256": "b27096b824d9f7309ee63ec76576441a296ad8d834a4ef20ef24ccaa2769cf6a"
+}

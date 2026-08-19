@@ -59,6 +59,8 @@ def main() -> None:
 
     learned = pd.read_csv(args.results_root / "statistics" / "method_summary.csv")
     learned_rows = []
+    learned_detection_rows = []
+    learned_localization_rows = []
     order = [
         "cet_full",
         "cet_no_logits",
@@ -82,7 +84,48 @@ def main() -> None:
         for metric in ("group_f1", "cmer", "normal_fpr", "localization_f1"):
             cells.append(interval(row[f"{metric}_mean"], row[f"{metric}_ci_low"], row[f"{metric}_ci_high"]))
         learned_rows.append(" & ".join(cells) + r" \\")
+        learned_detection_rows.append(" & ".join(cells[:4]) + r" \\")
+        learned_localization_rows.append(" & ".join((cells[0], cells[4])) + r" \\")
     write_rows(args.output_dir / "learned_intervals_rows.tex", learned_rows)
+    write_block(
+        args.output_dir / "learned_intervals_tables.tex",
+        [
+            r"\begingroup",
+            r"\tiny",
+            r"\setlength{\tabcolsep}{3pt}",
+            r"\begin{longtable}{p{3.4cm}p{2.45cm}p{2.45cm}p{2.45cm}}",
+            r"\caption{Five-seed mean and two-sided 95\% $t$ interval for the group-level endpoints of every learned method.}\label{tab:learned-intervals}\\",
+            r"\toprule",
+            r"\textbf{Method} & \textbf{Group F1} & \textbf{CMER} & \textbf{Normal FPR} \\",
+            r"\midrule",
+            r"\endfirsthead",
+            r"\toprule",
+            r"\textbf{Method} & \textbf{Group F1} & \textbf{CMER} & \textbf{Normal FPR} \\",
+            r"\midrule",
+            r"\endhead",
+            *learned_detection_rows,
+            r"\bottomrule",
+            r"\end{longtable}",
+            r"\endgroup",
+            "",
+            r"\begingroup",
+            r"\scriptsize",
+            r"\begin{longtable}{p{6.0cm}p{4.2cm}}",
+            r"\caption{Five-seed mean and two-sided 95\% $t$ interval for executor-localization F1 for every learned method.}\label{tab:learned-localization-intervals}\\",
+            r"\toprule",
+            r"\textbf{Method} & \textbf{Localization F1} \\",
+            r"\midrule",
+            r"\endfirsthead",
+            r"\toprule",
+            r"\textbf{Method} & \textbf{Localization F1} \\",
+            r"\midrule",
+            r"\endhead",
+            *learned_localization_rows,
+            r"\bottomrule",
+            r"\end{longtable}",
+            r"\endgroup",
+        ],
+    )
 
     rules = pd.read_csv(args.results_root / "statistics" / "deterministic_rule_intervals.csv")
     rule_rows = []
@@ -158,7 +201,7 @@ def main() -> None:
             r"\centering",
             r"\caption{Matched source-out results over seeds 41--45. Each head uses the same training source, held-out test requests, encoder, and request hashes within a fold/seed; its threshold is selected only on the training-source validation split. Displayed interval bounds are clipped to $[0,1]$.}",
             r"\label{tab:heldout-source}",
-            r"\scriptsize",
+            r"\tiny",
             r"\setlength{\tabcolsep}{3pt}",
             r"\begin{tabularx}{\linewidth}{p{1.5cm}Xccc}",
             r"\toprule",
@@ -172,37 +215,53 @@ def main() -> None:
     )
 
     fold_summary = pd.read_csv(closure / "heldout_matched_fold_summary.csv")
-    family_full_rows = []
-    for fold in sorted(value for value in fold_summary["fold"].unique() if value.startswith("family:")):
-        family = fold.split(":", 1)[1].replace("_", " ")
-        for method in ("cet_full", "cet_no_logits", "mean_pool", "deepsets"):
+    family_rows_by_method = {method: [] for method in ("cet_full", "cet_no_logits", "mean_pool", "deepsets")}
+    family_folds = sorted(value for value in fold_summary["fold"].unique() if value.startswith("family:"))
+    for method in family_rows_by_method:
+        for fold in family_folds:
+            family = fold.split(":", 1)[1].replace("_", " ")
             row = fold_summary[(fold_summary["fold"] == fold) & (fold_summary["method"] == method)].iloc[0]
-            cells = [family, METHOD_NAMES[method]]
+            cells = [family]
             for metric in ("group_f1", "cmer", "normal_fpr"):
                 cells.append(interval(row[f"{metric}_mean"], row[f"{metric}_ci95_low"], row[f"{metric}_ci95_high"]))
-            family_full_rows.append(" & ".join(cells) + r" \\")
+            family_rows_by_method[method].append(" & ".join(cells) + r" \\")
+    family_full_rows = []
+    for method, rows in family_rows_by_method.items():
+        family_full_rows.extend(f"{row[:-3]} & {METHOD_NAMES[method]} \\\\" for row in rows)
     write_rows(args.output_dir / "heldout_family_full_rows.tex", family_full_rows)
+    family_table_lines = [
+        r"\begingroup",
+        r"\tiny",
+        r"\setlength{\tabcolsep}{3pt}",
+    ]
+    for index, method in enumerate(("cet_full", "cet_no_logits", "mean_pool", "deepsets"), start=1):
+        family_table_lines.extend(
+            [
+                r"\begin{longtable}{p{2.6cm}p{2.8cm}p{2.8cm}p{2.8cm}}",
+                (
+                    r"\caption{Matched leave-one-attack-family-out results for "
+                    + METHOD_NAMES[method]
+                    + r" over seeds 41--45. Cells are mean and two-sided 95\% $t$ interval; displayed bounds are clipped to $[0,1]$.}"
+                    + rf"\label{{tab:family-out-{index}}}\\"
+                ),
+                r"\toprule",
+                r"\textbf{Held-out family} & \textbf{Group F1} & \textbf{CMER} & \textbf{Normal FPR} \\",
+                r"\midrule",
+                r"\endfirsthead",
+                r"\toprule",
+                r"\textbf{Held-out family} & \textbf{Group F1} & \textbf{CMER} & \textbf{Normal FPR} \\",
+                r"\midrule",
+                r"\endhead",
+                *family_rows_by_method[method],
+                r"\bottomrule",
+                r"\end{longtable}",
+                "",
+            ]
+        )
+    family_table_lines.append(r"\endgroup")
     write_block(
         args.output_dir / "heldout_family_appendix_table.tex",
-        [
-            r"\begingroup",
-            r"\scriptsize",
-            r"\setlength{\tabcolsep}{2pt}",
-            r"\begin{longtable}{p{2.2cm}p{2.8cm}p{2.1cm}p{2.1cm}p{2.1cm}}",
-            r"\caption{Complete matched leave-one-attack-family-out results over seeds 41--45. Cells are mean and two-sided 95\% $t$ interval; displayed bounds are clipped to $[0,1]$ and raw bounds are retained in the result CSV.}\label{tab:family-out-full}\\",
-            r"\toprule",
-            r"\textbf{Held-out family} & \textbf{Head} & \textbf{Group F1} & \textbf{CMER} & \textbf{Normal FPR} \\",
-            r"\midrule",
-            r"\endfirsthead",
-            r"\toprule",
-            r"\textbf{Held-out family} & \textbf{Head} & \textbf{Group F1} & \textbf{CMER} & \textbf{Normal FPR} \\",
-            r"\midrule",
-            r"\endhead",
-            *family_full_rows,
-            r"\bottomrule",
-            r"\end{longtable}",
-            r"\endgroup",
-        ],
+        family_table_lines,
     )
     print(f"Wrote generated LaTeX rows to {args.output_dir}")
 

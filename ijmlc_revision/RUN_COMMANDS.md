@@ -82,7 +82,6 @@ python ijmlc_revision/scripts/aggregate_revision_results.py
 python ijmlc_revision/scripts/generate_reviewer3_tables.py
 python ijmlc_revision/scripts/generate_revision_figures.py
 python ijmlc_revision/scripts/plot_reviewer3_matched.py
-python ijmlc_revision/scripts/verify_revision_artifact.py
 ```
 
 LaTeX build sequence:
@@ -101,6 +100,15 @@ pdflatex -interaction=nonstopmode -halt-on-error main_review.tex
 pdflatex -interaction=nonstopmode -halt-on-error main_review.tex
 ```
 
-The review source uses `latexdiff --type=CFONT` and `lineno` without the
-`pagewise` option, so additions/deletions are color-marked and line numbering
-continues across pages.
+The review source uses `latexdiff --type=CFONT --flatten` and `lineno` without
+the `pagewise` option, so generated held-out tables are included in the diff,
+additions/deletions are color-marked, and line numbering continues across pages.
+
+After copying the four compiled PDFs to `ijmlc_revision/submission/` under the
+names checked by `verify_revision_artifact.py`, generate and verify the frozen
+release manifest from the repository root:
+
+```text
+python scripts/build_revision_manifest.py
+python ijmlc_revision/scripts/verify_revision_artifact.py
+```

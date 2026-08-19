@@ -1,0 +1,23 @@
+{
+  "config": {
+    "hidden_dim": 64,
+    "embedding_dim": 64,
+    "encoder_epochs": 12,
+    "head_epochs": 120,
+    "batch_size": 64,
+    "learning_rate": 0.001,
+    "weight_decay": 0.0001,
+    "contrastive_weight": 1.0,
+    "classification_weight": 1.0,
+    "prototype_weight": 0.3,
+    "prototype_count": 8,
+    "contrastive_margin": 0.2,
+    "head_patience": 15,
+    "encoder_patience": 4
+  },
+  "seeds": [
+    42
+  ],
+  "device": "cuda",
+  "data_dir": "D:\\articleWrite-first\\test-graph\\autoresearch\\data\\sagcl_revision_v2"
+}

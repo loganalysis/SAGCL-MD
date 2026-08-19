@@ -91,7 +91,7 @@ def main() -> None:
         audit_rows.append(
             {
                 "fold": fold,
-                "seed": seed,
+                "seed": int(seed),
                 "methods": sorted(methods),
                 "test_request_sha256": group["test_request_sha256"].iloc[0],
                 "matched": True,

@@ -131,6 +131,13 @@ def main() -> None:
     axes[1].set_ylabel("Group F1")
     axes[1].set_title("(b) Source-out transfer", loc="left")
     axes[1].grid(axis="y", color="#D9D9D9", linewidth=0.6, alpha=0.8, zorder=0)
+    for position, fold in enumerate(folds):
+        fprs = source[source["fold"] == fold]["normal_fpr_mean"].astype(float)
+        if np.isclose(fprs.min(), fprs.max()):
+            note = f"All Normal FPR = {fprs.mean():.2f}"
+        else:
+            note = f"Normal FPR range {fprs.min():.2f}--{fprs.max():.2f}"
+        axes[1].text(position, 0.96, note, ha="center", va="top", fontsize=7.5)
 
     for ax in axes:
         ax.spines["top"].set_visible(False)

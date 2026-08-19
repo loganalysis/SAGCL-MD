@@ -55,6 +55,15 @@ each threshold is fixed independently on validation data. The fold manifest,
 per-cell JSON predictions, 260-row metric table, aggregation outputs, and
 matched-design audit are distributed with the artifact.
 
+The outcome is deliberately reported as a limitation. Across the eleven
+attack-family folds, Full CET has macro Group F1 0.4684 (two-sided 95% seed
+interval [0.4472, 0.4896]), CMER 0.5812 [0.5386, 0.6237], and Normal FPR
+0.1164 [0.1007, 0.1320]. With ADFA held out, all four heads collapse to the
+same all-alert result (Group F1 0.5842, CMER 1.0, Normal FPR 1.0). With CSIC
+held out, Full CET reaches Group F1 0.7345 [0.7206, 0.7484] but Normal FPR is
+0.8456 [0.6448, 1.0000]. These results do not establish robust unseen-family
+or cross-source transfer.
+
 ## Known limitations
 
 The executor transformations are deterministic and label-independent, but
