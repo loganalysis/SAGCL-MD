@@ -1,85 +1,23 @@
-# Data Card
+# Data card
 
-> **Superseded for the IJMLC resubmission.** This card documents the retained
-> exploratory `sagcl_real_pub` artifact. It is not the source of any revised
-> manuscript number. Use `DATA_CARD_REVISION.md` and release tag
-> `ijmlc-revision-v3-reviewer3-closure` for the leakage-audited benchmark,
-> matched held-out controls, and frozen result files.
+## Source data
 
-## Overview
+SAGCL-MD uses ADFA-LD, CSIC 2010, and StreamSpot as externally obtained source data. Their original files are not included in this repository. Users must obtain them from the original providers and comply with the applicable licences and terms of use.
 
-This release provides a request-group graph benchmark for heterogeneous mimic decision consistency. Each request group contains three executor views:
+For benchmark construction, provide a local source root containing the ADFA-LD archive and index files plus the CSIC HTTP index described by the preprocessing utilities. For StreamSpot, provide the downloaded `all.tsv` file explicitly with `--input`.
 
-- `iis_win`
-- `nginx_win`
-- `apache_win`
+## Released metadata
 
-The task is to predict whether a request group should trigger an alert while tolerating benign executor-specific differences.
+The release contains no raw traces, HTTP payloads, or StreamSpot graph corpus. It contains only the fixed split identifiers, source identifiers, construction ledger, collision audit, pair ledger, compact run records, and checksum manifest needed to inspect and reproduce the processing workflow.
 
-## Source Data
+## Construction protocol
 
-The graph benchmark is derived from public security datasets:
+Candidate source records are first deduplicated. They are then temporarily projected under the three executor rules only to identify view-content collisions. Records that share any projected executor view are joined into indivisible collision components. The components are partitioned into train, validation, and test splits, and the final executor-view datasets are written only after that partition. The construction seed is `20260819`.
 
-- ADFA-LD system-call traces for host-level behavior.
-- CSIC 2010 HTTP requests for web-attack behavior.
+## StreamSpot protocol
 
-Local source copies are stored under `data/raw/`, and processed source indexes are stored under `data/processed/`.
+The StreamSpot encoder is trained on benign graphs only and evaluated on held-out benign and attack graphs. This experiment assesses graph-encoder portability; it is not a validation of multi-executor adjudication.
 
-## Released Files
+## Regeneration and checks
 
-`data/sagcl_real_pub/graphs_real.jsonl`
-
-Each line is a JSON object for one executor graph. Important fields:
-
-- `graph_id`: graph identifier.
-- `request_id`: request-group identifier shared by executor graphs.
-- `executor`: executor name.
-- `service`: source behavior family.
-- `group_label`: request-group class.
-- `graph_label`: executor-level anomaly label.
-- `output_hash`: simulated output hash used by rule-based voting.
-- `nodes`: node list with type/name/feature fields.
-- `edges`: directed edge list with type and timestamp fields.
-
-`data/sagcl_real_pub/groups_real.csv`
-
-One row per request group. Important fields:
-
-- `request_id`
-- `service`
-- `group_label`
-- `attack_type`
-- `expected_abnormal_executors`
-- `expected_abnormal_count`
-- `all_outputs_equal`
-- `consensus_should_alert`
-
-`data/sagcl_real_pub/splits_real.json`
-
-Request-level train, validation, and test split identifiers. Splits are request-level rather than graph-level to avoid leakage among executor views of the same request.
-
-## Labels
-
-`group_label` values:
-
-- `normal`: benign request group.
-- `single_executor_compromised`: one executor view is anomalous.
-- `common_mode_escape`: all executor views are anomalous and may appear mutually consistent.
-
-In the loader, `normal` is normalized to `normal_consistent` for metric computation.
-
-## Counts
-
-- Request groups: 6,746
-- Executor graphs: 20,238
-- Test groups: 400 normal, 136 single-executor compromised, 140 common-mode escape
-- Node feature dimension: 4
-- Maximum graph size used by the loader: 64 nodes and 192 edges
-
-## Intended Use
-
-This data is intended for evaluating graph-based request-group consistency detection, common-mode escape detection, executor-level localization, and rule-based or neural adjudication baselines.
-
-## Limitations
-
-The executor groups are controlled projections built from public host and web security traces. They are useful for reproducible adjudication experiments, but they are not a substitute for telemetry from a deployed production system.
+Use the commands in `RUN_COMMANDS.md` to rebuild derived artifacts from locally obtained source data. `MANIFEST.sha256` and `scripts/verify_release.py` support integrity checks for the public release files.

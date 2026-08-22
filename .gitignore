@@ -18,3 +18,35 @@ wandb/
 
 .DS_Store
 Thumbs.db
+
+# Local source data and regenerated graph corpora.  The public repository
+# contains only construction code, immutable split identifiers, hashes, and
+# derived audit metadata.
+data/
+autoresearch/
+experiments/
+/prepare.py
+/train.py
+
+# Submission-only and correspondence material must never enter this repository.
+*.tex
+*.pdf
+*.docx
+**/manuscript/
+**/submission/
+**/*reviewer*
+**/*response_to_reviewers*
+**/*cover_letter*
+**/*rebuttal*
+**/*editor_letter*
+DATA_CARD_REVISION.md
+README_REVISION.md
+REVISION_ARTIFACT_MANIFEST.json
+reproducibility/scripts/verify_revision_artifact.py
+reproducibility/scripts/generate_heldout_tables.py
+reproducibility/README.md
+
+# Regenerated release checksums and local experiment products.
+reproducibility/artifacts/**/graphs.jsonl
+reproducibility/results/**/all_results.json
+reproducibility/figures/

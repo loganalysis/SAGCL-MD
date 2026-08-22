@@ -1,93 +1,50 @@
-# Semantic Mimic Decision Consistency Benchmark
+# SAGCL-MD reproducibility package
 
-> **IJMLC major-revision artifact (2026-08-19).** The leakage-controlled
-> benchmark, confirmatory scripts, multi-seed result tables, held-out tests,
-> StreamSpot transfer experiment, manuscript source, and checksum manifest
-> are documented in [`README_REVISION.md`](README_REVISION.md). The earlier
-> `sagcl_real_pub` artifact below is retained for provenance but is not the
-> source of the revised manuscript's reported numbers.
-> The immutable revised artifact is tag
-> `ijmlc-revision-v3-reviewer3-closure`.
+This repository contains the code, fixed configurations, derived audit metadata, and result records for reproducing the SAGCL-MD experiments. It covers leakage-controlled benchmark construction, multi-executor baselines, Full CET and ablations, held-out evaluations, StreamSpot encoder evaluation, statistical analysis, sensitivity analysis, and executor-count scaling.
 
-This repository contains code and data for request-group consistency detection over heterogeneous executors. Each request is represented by three executor-level provenance-style graphs, and the model predicts whether the request group should raise an alert.
+## Environment
 
-The repository is intentionally self-contained for reproducibility.
-
-## Contents
-
-```text
-train.py                         Training entry point
-prepare.py                       Dataset loading, batching, and metrics
-scripts/prepare_real_data_graphs.py
-                                 Rebuilds graph data from processed source indexes
-scripts/baseline_models.py       Sequence and classical baseline helpers
-experiments/                     Baseline, ablation, statistics, and efficiency scripts
-experiments/sagcl_md/            Saved result tables and configuration artifacts
-data/sagcl_real_pub/             Main graph benchmark used by the training code
-data/processed/                  Processed ADFA-LD and CSIC 2010 indexes
-data/raw/                        Local copies of public source data used to build indexes
-```
-
-## Setup
-
-The project uses Python 3.10+ and `uv`.
+Use Python 3.10 or later. The pinned Python dependencies are recorded in `pyproject.toml` and `uv.lock`.
 
 ```bash
 uv sync
 ```
 
-If you do not use `uv`, install the dependencies listed in `pyproject.toml` in a regular virtual environment.
+The reference runs used Python, PyTorch, NumPy, and scikit-learn versions resolved by the lock file. CPU and GPU characteristics should be recorded with any newly generated results because runtime measurements depend on the execution environment.
 
-## Data
+## Data availability
 
-The main benchmark is in `data/sagcl_real_pub/`:
+The original ADFA-LD, CSIC 2010, and StreamSpot source data are not redistributed here. Obtain them from their respective providers, subject to their terms, and place them in a local source directory. `DATA_CARD.md` describes the expected inputs, derived metadata, and source-data handling.
 
-- `graphs_real.jsonl`: one executor graph per request and executor.
-- `groups_real.csv`: request-level labels and expected alert decisions.
-- `splits_real.json`: request-level train, validation, and test splits.
+## Reproduction workflow
 
-See `DATA_CARD.md` for data provenance, schema, and label definitions.
-
-## Quick Checks
-
-Validate loading and baseline metrics on the real graph benchmark:
+`RUN_COMMANDS.md` is the single source of executable commands. In summary:
 
 ```bash
-uv run python prepare.py --real --max-train 128 --max-val 32
+uv run python reproducibility/scripts/build_benchmark.py --source-root <local-source-root> --seed 20260819
+uv run python scripts/verify_release.py
 ```
 
-Run a short training smoke test:
+The main experiment uses seeds `41, 42, 43, 44, 45`. Commands for baselines, ablations, held-out tests, StreamSpot evaluation, statistics, sensitivity analysis, and scaling are listed in `RUN_COMMANDS.md`.
 
-```bash
-uv run python train.py --real --smoke --xformer --proto-loss --conv-type sage --pool-type attention --activation elu --residual --dropout 0.0 --weight-decay 0.001 --time-budget 90 --seed 42
-```
+## Released derived artifacts
 
-Check that the released data and reference result files are internally consistent:
+The benchmark metadata is under `reproducibility/artifacts/benchmark/` and includes:
 
-```bash
-uv run python scripts/audit_release_numbers.py
-```
+- `splits.json`
+- `sources.csv`
+- `construction_ledger.json`
+- `leakage_audit.json`
+- `pair_ledger.csv`
 
-Run the full model configuration:
+`MANIFEST.sha256` records checksums for the public release files. Run `scripts/verify_release.py` after checkout to verify the required artifacts and manifest entries.
 
-```bash
-uv run python train.py --real --full --xformer --proto-loss --conv-type sage --pool-type attention --activation elu --residual --dropout 0.0 --weight-decay 0.001 --seed 42
-```
+## Repository layout
 
-## Rebuilding the Graph Benchmark
+- `reproducibility/scripts/`: benchmark construction, training, evaluation, analysis, plotting, and audit utilities.
+- `reproducibility/artifacts/`: fixed split identifiers and derived metadata.
+- `reproducibility/results/`: compact result records and tables used by the analysis scripts.
+- `reproducibility/protocols/`: fixed experimental protocol.
+- `RUN_COMMANDS.md`: canonical reproduction commands.
 
-The released graph benchmark is already built. To regenerate it from the included processed indexes and raw public source files, run:
-
-```bash
-uv run python scripts/prepare_real_data_graphs.py --seed 42
-```
-
-This writes `graphs_real.jsonl`, `groups_real.csv`, and `splits_real.json` under `data/sagcl_real_pub/`.
-
-## Reference Results
-
-`experiments/sagcl_md/reference_results.json` contains the reference values used by the result tables. Multi-run neural entries are computed from `experiments/sagcl_md/results_real.tsv`; single-run industrial baselines and timing measurements are included as reference artifacts because they are hardware- and environment-dependent.
-
-## Notes for GitHub Upload
-
-`data/sagcl_real_pub/graphs_real.jsonl` is about 94 MB. It is below GitHub's hard per-file limit, but GitHub may show a large-file warning. Use Git LFS for that file if your repository policy requires it.
+No raw source dataset, trained checkpoint, or publication document is included in this release.

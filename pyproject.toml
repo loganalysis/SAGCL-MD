@@ -1,7 +1,7 @@
 [project]
-name = "mimic-consistency-benchmark"
-version = "0.1.0"
-description = "Semantic graph benchmark and training code for heterogeneous mimic decision consistency"
+name = "sagcl-md"
+version = "1.0.0"
+description = "Reproducibility code for SAGCL-MD graph-based multi-executor detection"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [

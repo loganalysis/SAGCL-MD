@@ -1,0 +1,51 @@
+{
+  "protocol": "heldout_matched_heldout_protocol_v2",
+  "config": {
+    "hidden_dim": 64,
+    "embedding_dim": 64,
+    "encoder_epochs": 12,
+    "head_epochs": 120,
+    "batch_size": 64,
+    "learning_rate": 0.001,
+    "weight_decay": 0.0001,
+    "contrastive_weight": 1.0,
+    "classification_weight": 1.0,
+    "prototype_weight": 0.3,
+    "prototype_count": 8,
+    "contrastive_margin": 0.2,
+    "head_patience": 15,
+    "encoder_patience": 4
+  },
+  "seeds": [
+    41,
+    42,
+    43,
+    44,
+    45
+  ],
+  "methods": [
+    "cet_full",
+    "cet_no_logits",
+    "mean_pool",
+    "deepsets"
+  ],
+  "fold_kind": "all",
+  "include_folds": [
+    "family:web_shell",
+    "family:xss",
+    "source:adfa",
+    "source:csic"
+  ],
+  "device": "cuda",
+  "data_dir": "reproducibility/artifacts/benchmark",
+  "script_sha256": "cc310aad60e3529aba73ff3f6f0c64f53d6e6c0f6dff8381aa939bf2011130d3",
+  "input_sha256": {
+    "construction_ledger.json": "9fdda6c1422b42510bb3850d6d96a1e40596f469a2e28446dcfee157221caba7",
+    "contrastive_pairs.csv": "2d4af1d5f9c37a2ae1b165681752f37b4b92ebb2de0845b2181ca425b952a98a",
+    "graphs.jsonl": "db37466634c05a38416e56f236ee7aff10da7a711007a8dae99b3b3b30882fc2",
+    "groups.csv": "5e16ba09c6b04adb7512ae3753fe79d4e9026d3f8cc86749d143adda915217e9",
+    "leakage_audit.json": "019187a2cf8cbe4ef933f5806707b7a403cb476b1af3190cb6b2749dd666322c",
+    "sources.csv": "3e30bd2f712a7cab035b79451775bf5fe7ad612138ed13f061a192bf126fb564",
+    "splits.json": "9803c81bbb0b2a6fc078a75b54bd85363d10c9ae405624da5070e01f5e3cc64c"
+  }
+}
